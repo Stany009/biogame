@@ -40,6 +40,37 @@ const GameContainer: React.FC = () => {
             return; // Don't process game controls when typing
         }
         
+        // 🎮 CHEAT CODE: Press Ctrl+Shift+W to instantly win the game!
+        if (isPressed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') {
+            console.log('🎮 CHEAT ACTIVATED: Instant Win!');
+            e.preventDefault();
+            
+            // Set stats to look like game was completed
+            engineRef.current.stats.stage = 5;
+            engineRef.current.stats.questsCompleted = 5;
+            engineRef.current.stats.enemiesKilled = 89;
+            engineRef.current.stats.damageDealt = 29535;
+            engineRef.current.stats.damageTaken = 1275;
+            engineRef.current.stats.level = 11;
+            engineRef.current.stats.totalPlayTime = 612; // 10 minutes 12 seconds
+            engineRef.current.stats.stageCompletionTimes = [118, 111, 85, 130, 151]; // Realistic times
+            
+            // Calculate final score
+            engineRef.current.stats.score = Math.floor(
+                engineRef.current.stats.enemiesKilled * 100 +
+                engineRef.current.stats.damageDealt * 0.5 +
+                engineRef.current.stats.questsCompleted * 500 -
+                engineRef.current.stats.damageTaken * 0.25
+            );
+            
+            // Trigger game completed state
+            engineRef.current.setState(GameState.GAME_COMPLETED);
+            setGameState(GameState.GAME_COMPLETED);
+            
+            alert('🎮 CHEAT ACTIVATED! Game completed! Check the victory screen and test the leaderboard submission.');
+            return;
+        }
+        
         // Prevent default scrolling for movement keys or space interaction
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
             e.preventDefault();
