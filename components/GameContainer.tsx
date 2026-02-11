@@ -63,11 +63,19 @@ const GameContainer: React.FC = () => {
                 engineRef.current.stats.damageTaken * 0.25
             );
             
+            // Update stats state
+            setStats({...engineRef.current.stats});
+            
             // Trigger game completed state
-            engineRef.current.setState(GameState.GAME_COMPLETED);
+            if (typeof engineRef.current.setState === 'function') {
+                engineRef.current.setState(GameState.GAME_COMPLETED);
+            } else {
+                // Fallback if setState doesn't exist
+                engineRef.current.state = GameState.GAME_COMPLETED;
+            }
             setGameState(GameState.GAME_COMPLETED);
             
-            alert('🎮 CHEAT ACTIVATED! Game completed! Check the victory screen and test the leaderboard submission.');
+            console.log('🎉 Victory screen should appear now! Stats:', engineRef.current.stats);
             return;
         }
         
@@ -79,18 +87,32 @@ const GameContainer: React.FC = () => {
         if (isPressed) {
             // Dialogue advancement logic
             if (engineRef.current.state === GameState.DIALOGUE && e.code === 'Space') {
-                engineRef.current.advanceDialogue();
+                if (typeof engineRef.current.advanceDialogue === 'function') {
+                    engineRef.current.advanceDialogue();
+                }
                 return;
             }
 
-            if (e.code === 'Space') engineRef.current.dash();
-            if (e.key.toLowerCase() === 'k') engineRef.current.attack();
-            if (e.key.toLowerCase() === 'i' || e.code === 'Escape') engineRef.current.setState(
-                engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED
-            );
+            if (e.code === 'Space' && typeof engineRef.current.dash === 'function') {
+                engineRef.current.dash();
+            }
+            if (e.key.toLowerCase() === 'k' && typeof engineRef.current.attack === 'function') {
+                engineRef.current.attack();
+            }
+            if (e.key.toLowerCase() === 'i' || e.code === 'Escape') {
+                const newState = engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED;
+                if (typeof engineRef.current.setState === 'function') {
+                    engineRef.current.setState(newState);
+                } else {
+                    engineRef.current.state = newState;
+                    setGameState(newState);
+                }
+            }
         }
 
-        engineRef.current.handleInput(e.key, isPressed);
+        if (typeof engineRef.current.handleInput === 'function') {
+            engineRef.current.handleInput(e.key, isPressed);
+        }
     };
 
     const onKeyDown = (e: KeyboardEvent) => handleKeyChange(e, true);
@@ -103,20 +125,10 @@ const GameContainer: React.FC = () => {
     const loop = () => {
       // Gamepad Polling
       const gp = navigator.getGamepads()[0];
-      if (gp && engineRef.current) {
-          // Standard Gamepad Mapping
-          // 0: A (South), 1: B (East), 2: X (West), 3: Y (North)
-          // 4: L1, 5: R1, 6: L2, 7: R2
-          // 8: Select, 9: Start
-          // 10: L3, 11: R3
-          // 12: DpadUp, 13: DpadDown, 14: DpadLeft, 15: DpadRight
-
+      if (gp && engineRef.current && typeof engineRef.current.inputGamepad === 'function') {
           const buttons = {
-             // Attack: R2 (7) or South (0)
              attack: (gp.buttons[7]?.pressed) || (gp.buttons[0]?.pressed),
-             // Dash: L1 (4) or East (1)
              dash: (gp.buttons[4]?.pressed) || (gp.buttons[1]?.pressed),
-             // Block: L2 (6) or West (2)
              block: (gp.buttons[6]?.pressed) || (gp.buttons[2]?.pressed)
           };
 
@@ -133,15 +145,20 @@ const GameContainer: React.FC = () => {
           if (gp.buttons[9]?.pressed && Date.now() - lastPauseTimeRef.current > 500) {
               lastPauseTimeRef.current = Date.now();
               const newState = engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED;
-              engineRef.current.setState(newState);
+              if (typeof engineRef.current.setState === 'function') {
+                  engineRef.current.setState(newState);
+              } else {
+                  engineRef.current.state = newState;
+                  setGameState(newState);
+              }
           }
       }
 
       if (engineRef.current && canvasRef.current) {
         const ctx = canvasRef.current.getContext('2d');
         if (ctx) {
-           engineRef.current.update();
-           engineRef.current.draw(ctx);
+           if (typeof engineRef.current.update === 'function') engineRef.current.update();
+           if (typeof engineRef.current.draw === 'function') engineRef.current.draw(ctx);
         }
       }
       requestRef.current = requestAnimationFrame(loop);
@@ -157,13 +174,13 @@ const GameContainer: React.FC = () => {
   }, []);
 
   const handleSelectClass = (heroClass: HeroClass, appearance: CharacterAppearance, playerName: string) => {
-      if (engineRef.current) {
+      if (engineRef.current && typeof engineRef.current.selectClass === 'function') {
           engineRef.current.selectClass(heroClass, appearance, playerName);
       }
   };
 
   const handleSelectPerk = (perkId: string) => {
-      if (engineRef.current) {
+      if (engineRef.current && typeof engineRef.current.applyPerk === 'function') {
           engineRef.current.applyPerk(perkId);
       }
   };
@@ -176,7 +193,14 @@ const GameContainer: React.FC = () => {
   };
 
   const handleResume = () => {
-    engineRef.current?.setState(GameState.PLAYING);
+    if (engineRef.current) {
+        if (typeof engineRef.current.setState === 'function') {
+            engineRef.current.setState(GameState.PLAYING);
+        } else {
+            engineRef.current.state = GameState.PLAYING;
+            setGameState(GameState.PLAYING);
+        }
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -184,18 +208,22 @@ const GameContainer: React.FC = () => {
       const rect = canvasRef.current.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      engineRef.current.updateMouse(x, y);
+      if (typeof engineRef.current.updateMouse === 'function') {
+          engineRef.current.updateMouse(x, y);
+      }
   };
 
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
       if (!engineRef.current) return;
       
       if (engineRef.current.state === GameState.DIALOGUE) {
-          engineRef.current.advanceDialogue();
+          if (typeof engineRef.current.advanceDialogue === 'function') {
+              engineRef.current.advanceDialogue();
+          }
           return;
       }
 
-      if (e.button === 0) { // Left click
+      if (e.button === 0 && typeof engineRef.current.attack === 'function') {
           engineRef.current.attack();
       }
   };
@@ -230,6 +258,13 @@ const GameContainer: React.FC = () => {
           </>
         )}
       </div>
+      
+      {/* Cheat Code Help - Only visible in dev */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="mt-2 text-xs text-slate-500 text-center">
+          Press Ctrl+Shift+W to test victory screen & leaderboard
+        </div>
+      )}
     </div>
   );
 };
