@@ -15,25 +15,6 @@ const GameContainer: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.MENU);
   const [availablePerks, setAvailablePerks] = useState<Perk[]>([]);
 
-  // 🎮 CHEAT FUNCTION - Can be called from anywhere
-  const activateCheat = () => {
-    if (!engineRef.current) {
-      alert('Game engine not ready!');
-      return;
-    }
-
-    console.log('🎮 CHEAT ACTIVATED!');
-
-    // Auto-select class if needed
-    if (engineRef.current.state === GameState.MENU && typeof engineRef.current.selectClass === 'function') {
-      console.log('Selecting class...');
-      engineRef.current.selectClass(
-        HeroClass.GUARDIAN,
-        { primaryColor: '#22c55e', secondaryColor: '#10b981' },
-        'CheatWinner'
-      );
-    }
-
     // Set winning stats
     engineRef.current.stats.stage = 5;
     engineRef.current.stats.questsCompleted = 5;
