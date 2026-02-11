@@ -41,7 +41,7 @@ const GameContainer: React.FC = () => {
         }
         
         // 🎮 CHEAT CODE: Press Ctrl+Shift+W to instantly win the game!
-        if (isPressed && e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'W') {
+        if (isPressed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') {
             console.log('🎮 CHEAT ACTIVATED: Instant Win!');
             e.preventDefault();
             
