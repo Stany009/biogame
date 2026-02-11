@@ -1,0 +1,56 @@
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║          BIODIVERSITY DEFENDER - QUICK START             ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+
+📦 STEP 1: INSTALL NODE.JS
+   ├─ Visit: https://nodejs.org/
+   ├─ Download the LTS version (recommended)
+   ├─ Run the installer
+   └─ Restart your computer
+
+🔧 STEP 2: SETUP GAME (First Time Only)
+   ├─ Double-click "setup.bat"
+   ├─ Wait 2-5 minutes for installation
+   └─ Setup is complete when you see "Setup complete!"
+
+🎮 STEP 3: PLAY!
+   ├─ Double-click "play.bat"
+   ├─ Game opens in your browser automatically
+   └─ Have fun defending biodiversity!
+
+════════════════════════════════════════════════════════════
+
+GAME CONTROLS:
+• Move: Arrow Keys or WASD
+• Aim & Shoot: Mouse
+• Pause: ESC
+
+TIPS:
+• Complete quests to level up
+• Choose perks wisely for your playstyle  
+• Explore different biomes
+• Try different hero classes!
+
+════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+
+Problem: "Node is not recognized"
+Solution: Install Node.js and restart computer
+
+Problem: Setup fails
+Solution: Run setup.bat again
+
+Problem: Game won't open in browser
+Solution: After running play.bat, go to http://localhost:5173
+
+Problem: Want to reset the game
+Solution: Delete node_modules folder, run setup.bat again
+
+════════════════════════════════════════════════════════════
+
+Need more help? Check README-WINDOWS.md
+
+Happy gaming! 🌿🎮
