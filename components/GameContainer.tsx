@@ -15,35 +15,6 @@ const GameContainer: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.MENU);
   const [availablePerks, setAvailablePerks] = useState<Perk[]>([]);
 
-    // Set winning stats
-    engineRef.current.stats.stage = 5;
-    engineRef.current.stats.questsCompleted = 5;
-    engineRef.current.stats.enemiesKilled = 89;
-    engineRef.current.stats.damageDealt = 29535;
-    engineRef.current.stats.damageTaken = 1275;
-    engineRef.current.stats.level = 11;
-    engineRef.current.stats.totalPlayTime = 612;
-    engineRef.current.stats.stageCompletionTimes = [118, 111, 85, 130, 151];
-    engineRef.current.stats.heroClass = HeroClass.GUARDIAN;
-    
-    // Calculate score
-    engineRef.current.stats.score = Math.floor(
-      engineRef.current.stats.enemiesKilled * 100 +
-      engineRef.current.stats.damageDealt * 0.5 +
-      engineRef.current.stats.questsCompleted * 500 -
-      engineRef.current.stats.damageTaken * 0.25
-    );
-
-    console.log('Stats set:', engineRef.current.stats);
-
-    // Force state change
-    engineRef.current.state = GameState.GAME_COMPLETED;
-    setGameState(GameState.GAME_COMPLETED);
-    setStats({...engineRef.current.stats});
-
-    console.log('✅ Victory screen triggered!');
-  };
-
   useEffect(() => {
     if (!canvasRef.current) return;
     
@@ -63,25 +34,58 @@ const GameContainer: React.FC = () => {
     const handleKeyChange = (e: KeyboardEvent, isPressed: boolean) => {
         if (!engineRef.current) return;
         
-        // Ignore keyboard inputs when typing
+        // CRITICAL FIX: Ignore keyboard inputs when user is typing in an input field
         const target = e.target as HTMLElement;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-            return;
+            return; // Don't process game controls when typing
         }
         
-        // 🎮 CHEAT CODE: Ctrl+Shift+W
+        // 🎮 CHEAT CODE: Press Ctrl+Shift+W to instantly win the game!
         if (isPressed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') {
+            console.log('🎮 CHEAT ACTIVATED: Instant Win!');
             e.preventDefault();
-            activateCheat();
+            
+            // Set stats to look like game was completed
+            engineRef.current.stats.stage = 5;
+            engineRef.current.stats.questsCompleted = 5;
+            engineRef.current.stats.enemiesKilled = 89;
+            engineRef.current.stats.damageDealt = 29535;
+            engineRef.current.stats.damageTaken = 1275;
+            engineRef.current.stats.level = 11;
+            engineRef.current.stats.totalPlayTime = 612; // 10 minutes 12 seconds
+            engineRef.current.stats.stageCompletionTimes = [118, 111, 85, 130, 151]; // Realistic times
+            
+            // Calculate final score
+            engineRef.current.stats.score = Math.floor(
+                engineRef.current.stats.enemiesKilled * 100 +
+                engineRef.current.stats.damageDealt * 0.5 +
+                engineRef.current.stats.questsCompleted * 500 -
+                engineRef.current.stats.damageTaken * 0.25
+            );
+            
+            // Update stats state
+            setStats({...engineRef.current.stats});
+            
+            // Trigger game completed state
+            if (typeof engineRef.current.setState === 'function') {
+                engineRef.current.setState(GameState.GAME_COMPLETED);
+            } else {
+                // Fallback if setState doesn't exist
+                engineRef.current.state = GameState.GAME_COMPLETED;
+            }
+            setGameState(GameState.GAME_COMPLETED);
+            
+            console.log('🎉 Victory screen should appear now! Stats:', engineRef.current.stats);
             return;
         }
         
-        // Prevent scrolling
+        // Prevent default scrolling for movement keys or space interaction
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
             e.preventDefault();
         }
 
         if (isPressed) {
+            // Dialogue advancement logic
             if (engineRef.current.state === GameState.DIALOGUE && e.code === 'Space') {
                 if (typeof engineRef.current.advanceDialogue === 'function') {
                     engineRef.current.advanceDialogue();
@@ -119,6 +123,7 @@ const GameContainer: React.FC = () => {
 
     // Game Loop
     const loop = () => {
+      // Gamepad Polling
       const gp = navigator.getGamepads()[0];
       if (gp && engineRef.current && typeof engineRef.current.inputGamepad === 'function') {
           const buttons = {
@@ -136,6 +141,7 @@ const GameContainer: React.FC = () => {
 
           engineRef.current.inputGamepad(axes, buttons);
           
+          // Pause Toggle (Debounced)
           if (gp.buttons[9]?.pressed && Date.now() - lastPauseTimeRef.current > 500) {
               lastPauseTimeRef.current = Date.now();
               const newState = engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED;
@@ -253,18 +259,12 @@ const GameContainer: React.FC = () => {
         )}
       </div>
       
-      {/* 🎮 CHEAT BUTTON - Click this OR press Ctrl+Shift+W */}
-      <div className="mt-2 text-center">
-        <button
-          onClick={activateCheat}
-          className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-sm rounded font-bold shadow-lg transition-all"
-        >
-          🎮 TEST VICTORY SCREEN
-        </button>
-        <p className="text-xs text-slate-500 mt-1">
-          Or press Ctrl+Shift+W
-        </p>
-      </div>
+      {/* Cheat Code Help - Only visible in dev */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="mt-2 text-xs text-slate-500 text-center">
+          Press Ctrl+Shift+W to test victory screen & leaderboard
+        </div>
+      )}
     </div>
   );
 };
