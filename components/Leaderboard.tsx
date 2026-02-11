@@ -20,7 +20,7 @@ interface LeaderboardProps {
   } | null;
 }
 
-const ADMIN_PASSWORD = 'biodiversity2024'; // Change this!
+const ADMIN_PASSWORD = 'ZORO@09'; // Change this!
 const MAX_ENTRIES = 100;
 
 const Leaderboard: React.FC<LeaderboardProps> = ({ onClose, currentScore }) => {
