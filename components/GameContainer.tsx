@@ -42,8 +42,18 @@ const GameContainer: React.FC = () => {
         
         // 🎮 CHEAT CODE: Press Ctrl+Shift+W to instantly win the game!
         if (isPressed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') {
-            console.log('🎮 CHEAT ACTIVATED: Instant Win!');
             e.preventDefault();
+            console.log('🎮 CHEAT CODE PRESSED!');
+            
+            // Force select a class if not already playing
+            if (engineRef.current.state === GameState.MENU) {
+                console.log('Auto-selecting Guardian class...');
+                engineRef.current.selectClass(
+                    HeroClass.GUARDIAN,
+                    { primaryColor: '#22c55e', secondaryColor: '#10b981' },
+                    'CheatTester'
+                );
+            }
             
             // Set stats to look like game was completed
             engineRef.current.stats.stage = 5;
@@ -54,6 +64,7 @@ const GameContainer: React.FC = () => {
             engineRef.current.stats.level = 11;
             engineRef.current.stats.totalPlayTime = 612; // 10 minutes 12 seconds
             engineRef.current.stats.stageCompletionTimes = [118, 111, 85, 130, 151]; // Realistic times
+            engineRef.current.stats.heroClass = 'Guardian';
             
             // Calculate final score
             engineRef.current.stats.score = Math.floor(
@@ -63,19 +74,22 @@ const GameContainer: React.FC = () => {
                 engineRef.current.stats.damageTaken * 0.25
             );
             
+            console.log('✅ Stats set:', engineRef.current.stats);
+            
             // Update stats state
             setStats({...engineRef.current.stats});
             
             // Trigger game completed state
-            if (typeof engineRef.current.setState === 'function') {
-                engineRef.current.setState(GameState.GAME_COMPLETED);
-            } else {
-                // Fallback if setState doesn't exist
-                engineRef.current.state = GameState.GAME_COMPLETED;
-            }
+            engineRef.current.state = GameState.GAME_COMPLETED;
             setGameState(GameState.GAME_COMPLETED);
             
-            console.log('🎉 Victory screen should appear now! Stats:', engineRef.current.stats);
+            console.log('🎉 Victory screen triggered! State:', GameState.GAME_COMPLETED);
+            
+            // Show alert after a tiny delay so user can see the console logs
+            setTimeout(() => {
+                alert('🎮 CHEAT ACTIVATED!\n\n✅ Victory screen should appear\n✅ Check the leaderboard submission!');
+            }, 100);
+            
             return;
         }
         
