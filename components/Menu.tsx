@@ -84,8 +84,8 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
         <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-emerald-900/90 via-teal-900/90 to-cyan-900/90 backdrop-blur-sm overflow-y-auto">
           <div className="text-center w-full max-w-2xl px-4 py-8">
             <div className="mb-8 animate-[fadeIn_0.5s_ease-in]">
-              <h1 className="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 drop-shadow-2xl tracking-tight px-2 animate-[slideDown_0.6s_ease-out]">
-                BIODIVERSITY DEFENDER
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 drop-shadow-2xl tracking-tight leading-tight">
+                BIODIVERSITY<br/>DEFENDER
               </h1>
               <p className="text-slate-200 mb-2 text-xl font-semibold">🌍 Welcome, Guardian! 🌍</p>
               <p className="text-slate-300 text-sm">Enter your name to begin your mission</p>
@@ -140,36 +140,49 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
               <button
                 key={className}
                 onClick={() => setSelectedClass(className as HeroClass)}
-                className={`${glassCard} p-6 transition-all duration-300 hover:scale-105 hover:shadow-2xl ${
+                className={`${glassCard} p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl ${
                   selectedClass === className ? 'ring-4 ring-emerald-400 scale-105' : ''
                 }`}
               >
-                <div className="text-6xl mb-4">{config.difficultyIcon}</div>
-                <h3 className="text-2xl font-black text-white mb-2">{className.toUpperCase()}</h3>
-                <div className={`inline-block px-4 py-1 rounded-full text-sm font-bold mb-3 ${
+                <div className="text-7xl mb-4">{config.difficultyIcon}</div>
+                <h3 className="text-3xl font-black text-white mb-2">{className.toUpperCase()}</h3>
+                <div className={`inline-block px-4 py-1 rounded-full text-sm font-bold mb-4 ${
                   config.difficulty === 'Easy' ? 'bg-green-500/30 text-green-300' :
                   config.difficulty === 'Moderate' ? 'bg-yellow-500/30 text-yellow-300' :
                   'bg-red-500/30 text-red-300'
                 }`}>
                   {config.difficulty.toUpperCase()}
                 </div>
-                <p className="text-slate-300 text-sm mb-4">{config.description}</p>
-                <div className="grid grid-cols-2 gap-2 text-left text-sm">
-                  <div className={`${glassCard} p-2`}>
-                    <span className="text-red-400">❤️ HP:</span>
-                    <span className="text-white font-bold ml-1">{config.maxHealth}</span>
+                <p className="text-slate-300 text-sm mb-6">{config.description}</p>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-red-400">❤️</span>
+                      <span className="text-slate-400 text-xs">Health</span>
+                    </div>
+                    <span className="text-white font-bold">{config.maxHealth}</span>
                   </div>
-                  <div className={`${glassCard} p-2`}>
-                    <span className="text-orange-400">⚔️ DMG:</span>
-                    <span className="text-white font-bold ml-1">{config.strength}</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-orange-400">⚔️</span>
+                      <span className="text-slate-400 text-xs">Damage</span>
+                    </div>
+                    <span className="text-white font-bold">{config.strength}</span>
                   </div>
-                  <div className={`${glassCard} p-2`}>
-                    <span className="text-cyan-400">⚡ SPD:</span>
-                    <span className="text-white font-bold ml-1">{config.speed.toFixed(1)}x</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-cyan-400">⚡</span>
+                      <span className="text-slate-400 text-xs">Speed</span>
+                    </div>
+                    <span className="text-white font-bold">{config.speed.toFixed(1)}</span>
                   </div>
-                  <div className={`${glassCard} p-2`}>
-                    <span className="text-purple-400">🎯 RNG:</span>
-                    <span className="text-white font-bold ml-1">{config.attackRange}</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-purple-400">🎯</span>
+                      <span className="text-slate-400 text-xs">Range</span>
+                    </div>
+                    <span className="text-white font-bold">{config.attackRange}</span>
                   </div>
                 </div>
               </button>
