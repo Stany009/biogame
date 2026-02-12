@@ -81,32 +81,26 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
 
     if (!nameEntered) {
       return (
-        <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-emerald-950/95 via-teal-950/95 to-green-950/95 backdrop-blur-sm overflow-y-auto">
-          <div className="text-center w-full max-w-3xl px-6 py-8">
-            {/* Title - Now fully visible */}
-            <div className="mb-10 animate-[fadeIn_0.5s_ease-in]">
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-300 to-green-300 mb-6 drop-shadow-2xl tracking-tight leading-tight">
-                BIODIVERSITY<br />DEFENDER
+        <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-emerald-900/90 via-teal-900/90 to-cyan-900/90 backdrop-blur-sm overflow-y-auto">
+          <div className="text-center w-full max-w-2xl px-4 py-8">
+            <div className="mb-8 animate-[fadeIn_0.5s_ease-in]">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 drop-shadow-2xl tracking-tight leading-tight">
+                BIODIVERSITY<br/>DEFENDER
               </h1>
-              <p className="text-emerald-200 mb-3 text-xl font-semibold flex items-center justify-center gap-2">
-                <span>🌍</span>
-                <span>Welcome, Guardian!</span>
-                <span>🌍</span>
-              </p>
-              <p className="text-emerald-300/80 text-base">Enter your name to begin your mission</p>
+              <p className="text-slate-200 mb-2 text-xl font-semibold">🌍 Welcome, Guardian! 🌍</p>
+              <p className="text-slate-300 text-sm">Enter your name to begin your mission</p>
             </div>
 
-            {/* Input Card - Minimalist */}
-            <div className={`${glassCard} p-10 mb-8 animate-[slideUp_0.7s_ease-out]`}>
+            <div className={`${glassCard} p-8 mb-6 animate-[slideUp_0.7s_ease-out]`}>
               <div className="mb-6">
-                <label className="text-emerald-200 font-bold text-lg mb-4 block tracking-wide">DEFENDER NAME</label>
+                <label className="text-white font-bold text-lg mb-3 block">DEFENDER NAME</label>
                 <input
                   type="text"
                   placeholder="Enter your hero name..."
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && playerName.trim() && setNameEntered(true)}
-                  className={`${glassInput} w-full px-6 py-5 text-white text-center text-xl font-semibold placeholder-white/40 outline-none`}
+                  className={`${glassInput} w-full px-6 py-4 text-white text-center text-xl font-semibold placeholder-white/50 outline-none`}
                   maxLength={20}
                   autoFocus
                 />
@@ -114,18 +108,17 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
               <button
                 onClick={() => playerName.trim() && setNameEntered(true)}
                 disabled={!playerName.trim()}
-                className={`${glassButton} w-full text-white font-bold py-5 px-8 text-xl ${!playerName.trim() ? 'opacity-40 cursor-not-allowed hover:scale-100' : ''}`}
+                className={`${glassButton} w-full text-white font-bold py-4 px-8 text-xl ${!playerName.trim() ? 'opacity-40 cursor-not-allowed hover:scale-100' : ''}`}
               >
                 CONTINUE →
               </button>
             </div>
 
-            {/* Leaderboard Button - Minimalist */}
             <button
               onClick={() => setShowLeaderboard(true)}
-              className={`${glassButton} text-yellow-300 font-bold py-4 px-10 flex items-center justify-center mx-auto gap-3 animate-[fadeIn_1s_ease-in]`}
+              className={`${glassButton} text-yellow-300 font-bold py-3 px-8 flex items-center justify-center mx-auto gap-2 animate-[fadeIn_1s_ease-in]`}
             >
-              <span className="text-2xl">🏆</span>
+              <span>🏆</span>
               <span>VIEW LEADERBOARD</span>
             </button>
           </div>
@@ -133,95 +126,65 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
       );
     }
 
-    // Class Selection - Minimalist Bio Theme
+    // Class Selection with Glass + Difficulty
     return (
-      <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-slate-950/98 via-emerald-950/98 to-teal-950/98 backdrop-blur-md overflow-y-auto p-6">
-        <div className="text-center w-full max-w-7xl">
-          {/* Minimalist Header */}
-          <div className="mb-12">
-            <h1 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-300 mb-4 tracking-tight">
-              SELECT YOUR GUARDIAN
-            </h1>
-            <p className="text-emerald-200/70 text-lg font-light">Choose your playstyle</p>
-          </div>
+      <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-slate-900/95 via-slate-800/95 to-slate-900/95 backdrop-blur-md overflow-y-auto">
+        <div className="text-center w-full max-w-6xl px-4 py-8">
+          <h1 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-3 drop-shadow-2xl animate-[fadeIn_0.5s]">
+            SELECT YOUR GUARDIAN
+          </h1>
+          <p className="text-slate-300 mb-8 text-lg">Choose your difficulty and playstyle</p>
 
-          {/* Minimalist Class Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {Object.entries(CLASS_CONFIG).map(([className, config]) => (
               <button
                 key={className}
                 onClick={() => setSelectedClass(className as HeroClass)}
-                className={`${glassCard} p-10 transition-all duration-300 hover:scale-[1.02] group relative overflow-hidden ${
-                  selectedClass === className 
-                    ? 'ring-2 ring-emerald-400/60 shadow-2xl shadow-emerald-500/20 scale-[1.02]' 
-                    : 'hover:ring-2 hover:ring-emerald-400/30'
+                className={`${glassCard} p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl ${
+                  selectedClass === className ? 'ring-4 ring-emerald-400 scale-105' : ''
                 }`}
               >
-                {/* Minimalist Icon */}
-                <div className="text-8xl mb-6 transition-transform duration-300 group-hover:scale-105">
-                  {config.difficultyIcon}
-                </div>
-                
-                {/* Class Name */}
-                <h3 className="text-3xl font-black text-white mb-3 tracking-wider">
-                  {className.toUpperCase()}
-                </h3>
-                
-                {/* Minimal Difficulty Badge */}
-                <div className={`inline-block px-5 py-1.5 rounded-full text-xs font-bold mb-6 tracking-widest ${
-                  config.difficulty === 'Easy' ? 'bg-emerald-500/20 text-emerald-300' :
-                  config.difficulty === 'Moderate' ? 'bg-yellow-500/20 text-yellow-300' :
-                  'bg-red-500/20 text-red-300'
+                <div className="text-7xl mb-4">{config.difficultyIcon}</div>
+                <h3 className="text-3xl font-black text-white mb-2">{className.toUpperCase()}</h3>
+                <div className={`inline-block px-4 py-1 rounded-full text-sm font-bold mb-4 ${
+                  config.difficulty === 'Easy' ? 'bg-green-500/30 text-green-300' :
+                  config.difficulty === 'Moderate' ? 'bg-yellow-500/30 text-yellow-300' :
+                  'bg-red-500/30 text-red-300'
                 }`}>
                   {config.difficulty.toUpperCase()}
                 </div>
+                <p className="text-slate-300 text-sm mb-6">{config.description}</p>
                 
-                {/* Clean Description */}
-                <p className="text-slate-300/80 text-sm mb-8 leading-relaxed font-light">
-                  {config.description}
-                </p>
-                
-                {/* Minimalist Stats Grid */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <span className="text-red-400 text-xl">❤️</span>
-                      <span className="text-slate-400 text-sm font-medium">Health</span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-red-400">❤️</span>
+                      <span className="text-slate-400 text-xs">Health</span>
                     </div>
-                    <span className="text-white font-black text-xl">{config.maxHealth}</span>
+                    <span className="text-white font-bold">{config.maxHealth}</span>
                   </div>
-                  
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <span className="text-orange-400 text-xl">⚔️</span>
-                      <span className="text-slate-400 text-sm font-medium">Damage</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-orange-400">⚔️</span>
+                      <span className="text-slate-400 text-xs">Damage</span>
                     </div>
-                    <span className="text-white font-black text-xl">{config.strength}</span>
+                    <span className="text-white font-bold">{config.strength}</span>
                   </div>
-                  
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <span className="text-cyan-400 text-xl">⚡</span>
-                      <span className="text-slate-400 text-sm font-medium">Speed</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-cyan-400">⚡</span>
+                      <span className="text-slate-400 text-xs">Speed</span>
                     </div>
-                    <span className="text-white font-black text-xl">{config.speed.toFixed(1)}</span>
+                    <span className="text-white font-bold">{config.speed.toFixed(1)}</span>
                   </div>
-                  
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <span className="text-purple-400 text-xl">🎯</span>
-                      <span className="text-slate-400 text-sm font-medium">Range</span>
+                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-purple-400">🎯</span>
+                      <span className="text-slate-400 text-xs">Range</span>
                     </div>
-                    <span className="text-white font-black text-xl">{config.attackRange}</span>
+                    <span className="text-white font-bold">{config.attackRange}</span>
                   </div>
                 </div>
-                
-                {/* Selection Indicator */}
-                {selectedClass === className && (
-                  <div className="absolute top-4 right-4 bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold">
-                    ✓ SELECTED
-                  </div>
-                )}
               </button>
             ))}
           </div>
