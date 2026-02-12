@@ -1,9 +1,9 @@
 import { Quest, Weapon } from './types';
 
-export const SCREEN_WIDTH = 1400;
-export const SCREEN_HEIGHT = 800;
-export const WORLD_WIDTH = 2800;
-export const WORLD_HEIGHT = 1600;
+export const SCREEN_WIDTH = 800;
+export const SCREEN_HEIGHT = 600;
+export const WORLD_WIDTH = 1600; // Larger world
+export const WORLD_HEIGHT = 1200;
 export const FPS = 60;
 export const AGGRO_RANGE = 350; // Enemies won't attack unless you are this close
 export const DEAGGRO_RANGE = 700; // Enemies stop chasing if you run this far
@@ -113,43 +113,34 @@ export const INVULNERABILITY_FRAMES = 60; // Increased to 1s
 
 export const CLASS_CONFIG = {
   Guardian: {
-    maxHealth: 350,
-    strength: 35,
-    speed: 1.4,
-    color: '#2ecc71',
-    description: "🛡️ EASY MODE - Forest Warden with high defense and health",
-    difficulty: "Easy",
-    difficultyIcon: "🟢",
+    maxHealth: 300,
+    strength: 30,
+    speed: 1.2, // Slowed down from 2.2 for weight
+    color: '#2ecc71', // Green for Forest Warden
+    description: "Forest Warden. Protects the grove with nature's might.",
     attackType: 'melee',
-    attackRange: 80,
-    attackCooldown: 30,
-    blockKey: 'c'
+    attackRange: 70,
+    attackCooldown: 35 // Slower attacks
   },
   Scout: {
-    maxHealth: 200,
-    strength: 22,
-    speed: 2.2,
-    color: '#f1c40f',
-    description: "⚡ MODERATE MODE - Bio-Ranger with balanced fast combat",
-    difficulty: "Moderate",
-    difficultyIcon: "🟡",
+    maxHealth: 180,
+    strength: 20,
+    speed: 1.8, // Slowed down from 3.5
+    color: '#f1c40f', // Yellow/Orange for Ranger
+    description: "Bio-Ranger. Tracks invasive threats swiftly.",
     attackType: 'melee',
-    attackRange: 55,
-    attackCooldown: 18,
-    blockKey: 'c'
+    attackRange: 50,
+    attackCooldown: 20
   },
   Scientist: {
-    maxHealth: 140,
-    strength: 28,
-    speed: 1.6,
-    color: '#3498db',
-    description: "🔥 HARD MODE - Ecologist with powerful ranged attacks",
-    difficulty: "Hard",
-    difficultyIcon: "🔴",
+    maxHealth: 160,
+    strength: 25,
+    speed: 1.5, // Slowed down from 2.8
+    color: '#3498db', // Blue for Ecologist
+    description: "Ecologist. Uses tech to restore habitats.",
     attackType: 'ranged',
-    attackRange: 450,
-    attackCooldown: 48, // 48 frames ÷ 60 fps = 0.8 seconds between shots
-    blockKey: 'c'
+    attackRange: 400,
+    attackCooldown: 45
   }
 };
 
