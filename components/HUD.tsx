@@ -137,7 +137,7 @@ const HUD: React.FC<HUDProps> = ({ stats, gameState }) => {
                  <span><b className="text-white bg-slate-700 px-1 rounded">WASD</b> MOVE</span>
                  <span><b className="text-white bg-slate-700 px-1 rounded">MOUSE</b> AIM/ATTACK</span>
                  <span><b className="text-white bg-slate-700 px-1 rounded">SPACE</b> DASH</span>
-                 <span><b className="text-white bg-slate-700 px-1 rounded">L</b> BLOCK</span>
+                 <span><b className="text-white bg-slate-700 px-1 rounded">C</b> BLOCK</span>
               </div>
           </div>
       )}
