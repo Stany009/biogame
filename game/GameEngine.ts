@@ -1782,7 +1782,7 @@ export class GameEngine {
           case 's': case 'arrowdown': this.keys.down = pressed; break;
           case 'a': case 'arrowleft': this.keys.left = pressed; break;
           case 'd': case 'arrowright': this.keys.right = pressed; break;
-          case 'l': if (this.player) this.player.block(pressed); break;
+          case 'c': if (this.player) this.player.block(pressed); break;
       }
   }
 
