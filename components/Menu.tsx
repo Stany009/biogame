@@ -30,18 +30,6 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
   const [playerName, setPlayerName] = useState('');
   const [nameEntered, setNameEntered] = useState(false);
 
-  // Calculate final score properly
-  const calculateFinalScore = () => {
-    if (stats.score > 0) return stats.score;
-    
-    return Math.floor(
-      stats.enemiesKilled * 100 +
-      stats.damageDealt * 0.5 +
-      stats.questsCompleted * 500 -
-      stats.damageTaken * 0.25
-    );
-  };
-
   useEffect(() => {
     if (gameState === GameState.MENU) {
         setSelectedClass(null);
@@ -50,380 +38,487 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
     }
   }, [gameState]);
 
+  // Don't render menu overlay during gameplay or dialogue
   if (gameState === GameState.PLAYING || gameState === GameState.DIALOGUE) return null;
 
-  // GLASSMORPHISM STYLES
-  const glassCard = "bg-white/10 backdrop-blur-md border border-white/20 rounded-xl shadow-2xl";
-  const glassButton = "bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-xl";
-  const glassInput = "bg-white/10 backdrop-blur-sm border-2 border-white/30 focus:border-emerald-400 rounded-lg transition-all";
-
-  // Stage Cleared with Glass
+  // Stage Cleared Overlay (Animated)
   if (gameState === GameState.STAGE_CLEARED) {
       return (
-        <div className="absolute inset-0 flex items-center justify-center z-50 bg-gradient-to-br from-slate-900/95 via-slate-800/95 to-slate-900/95 backdrop-blur-md">
-          <div className={`${glassCard} p-12 text-center animate-[pulse_2s_ease-in-out_infinite]`}>
-            <h1 className="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 mb-6 drop-shadow-2xl animate-[bounce_1s_ease-in-out_3]">
-              ⭐ STAGE {stats.stage} COMPLETE! ⭐
-            </h1>
-            <p className="text-3xl text-white font-bold animate-[fadeIn_1s_ease-in]">
-              Preparing next challenge...
-            </p>
-          </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center z-50 bg-black/60 backdrop-blur-sm">
+             <div className="flex flex-col items-center animate-pulse">
+                 <h1 className="text-6xl text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 to-orange-500 font-extrabold drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)] mb-6 tracking-tighter transform scale-110 transition-all duration-500 text-center">
+                   STAGE COMPLETE
+                 </h1>
+                 <div className="bg-slate-900/80 p-6 rounded-xl border-2 border-yellow-500/50 backdrop-blur-md shadow-2xl flex flex-col items-center min-w-[300px]">
+                    <p className="text-xl text-yellow-100 mb-4 font-bold tracking-widest uppercase">Biomass Preserved</p>
+                    <div className="w-64 h-6 bg-slate-800 rounded-full overflow-hidden border border-slate-600 mb-6 relative">
+                         <div className="h-full bg-green-500 transition-all duration-1000 ease-out" style={{ width: `${(stats.currentHealth / stats.maxHealth) * 100}%` }}></div>
+                         <div className="absolute inset-0 flex items-center justify-center text-xs text-white font-mono font-bold drop-shadow-md">
+                             {Math.floor(stats.currentHealth)} / {stats.maxHealth}
+                         </div>
+                    </div>
+                    <div className="flex gap-2 items-center text-slate-400 text-sm animate-bounce mt-4">
+                        <span>Preparing next sector</span>
+                        <span className="text-yellow-400 text-xl">...</span>
+                    </div>
+                 </div>
+             </div>
         </div>
       );
   }
 
-  // Main Menu with Glass
+  // Class Selection Screen
   if (gameState === GameState.MENU) {
-    if (showLeaderboard) {
-      return <Leaderboard onClose={() => setShowLeaderboard(false)} currentScore={currentScore} />;
-    }
-
+    // Name Entry Screen (NEW!)
     if (!nameEntered) {
       return (
-        <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-emerald-900/90 via-teal-900/90 to-cyan-900/90 backdrop-blur-sm overflow-y-auto">
+        <div className="absolute inset-0 flex items-center justify-center z-20 bg-slate-900 overflow-y-auto">
           <div className="text-center w-full max-w-2xl px-4 py-8">
-            <div className="mb-8 animate-[fadeIn_0.5s_ease-in]">
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 drop-shadow-2xl tracking-tight leading-tight">
-                BIODIVERSITY<br/>DEFENDER
+            <div className="mb-8">
+              <h1 className="text-3xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-4 font-bold tracking-tight drop-shadow-lg break-words px-2">
+                BIODIVERSITY DEFENDER
               </h1>
-              <p className="text-slate-200 mb-2 text-xl font-semibold">🌍 Welcome, Guardian! 🌍</p>
-              <p className="text-slate-300 text-sm">Enter your name to begin your mission</p>
+              <p className="text-slate-400 mb-2 text-lg">Welcome, Guardian!</p>
+              <p className="text-slate-500 text-sm">Enter your name to begin your mission</p>
             </div>
 
-            <div className={`${glassCard} p-8 mb-6 animate-[slideUp_0.7s_ease-out]`}>
-              <div className="mb-6">
-                <label className="text-white font-bold text-lg mb-3 block">DEFENDER NAME</label>
-                <input
-                  type="text"
-                  placeholder="Enter your hero name..."
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && playerName.trim() && setNameEntered(true)}
-                  className={`${glassInput} w-full px-6 py-4 text-white text-center text-xl font-semibold placeholder-white/50 outline-none`}
-                  maxLength={20}
-                  autoFocus
-                />
-              </div>
+            <div className="bg-slate-800 border-2 border-slate-600 rounded-xl p-8 mb-6">
+              <label className="block text-slate-300 text-sm font-bold mb-4">
+                DEFENDER NAME
+              </label>
+              <input
+                type="text"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value.slice(0, 20))}
+                placeholder="Enter your name"
+                className="w-full px-6 py-4 bg-slate-900 border-2 border-slate-700 rounded-lg text-white text-xl text-center placeholder-slate-500 focus:border-green-500 focus:outline-none mb-4"
+                maxLength={20}
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && playerName.trim()) {
+                    e.preventDefault();
+                    setNameEntered(true);
+                  }
+                }}
+              />
+              <p className="text-slate-500 text-xs mb-6">
+                This name will appear on the leaderboard
+              </p>
               <button
-                onClick={() => playerName.trim() && setNameEntered(true)}
+                onClick={() => setNameEntered(true)}
                 disabled={!playerName.trim()}
-                className={`${glassButton} w-full text-white font-bold py-4 px-8 text-xl ${!playerName.trim() ? 'opacity-40 cursor-not-allowed hover:scale-100' : ''}`}
+                className={`w-full py-4 rounded-lg font-bold text-lg transition-all ${
+                  playerName.trim()
+                    ? 'bg-green-600 hover:bg-green-500 text-white shadow-lg hover:scale-105'
+                    : 'bg-slate-700 text-slate-500 cursor-not-allowed'
+                }`}
               >
-                CONTINUE →
+                CONTINUE
               </button>
             </div>
 
+            {/* Leaderboard Button */}
             <button
               onClick={() => setShowLeaderboard(true)}
-              className={`${glassButton} text-yellow-300 font-bold py-3 px-8 flex items-center justify-center mx-auto gap-2 animate-[fadeIn_1s_ease-in]`}
+              className="bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-2 mx-auto"
             >
               <span>🏆</span>
               <span>VIEW LEADERBOARD</span>
             </button>
+
+            {/* Leaderboard Modal */}
+            {showLeaderboard && (
+              <Leaderboard
+                onClose={() => setShowLeaderboard(false)}
+                currentScore={null}
+              />
+            )}
           </div>
         </div>
       );
     }
 
-    // Class Selection with Glass + Difficulty
-    return (
-      <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-slate-900/95 via-slate-800/95 to-slate-900/95 backdrop-blur-md overflow-y-auto">
-        <div className="text-center w-full max-w-6xl px-4 py-8">
-          <h1 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-3 drop-shadow-2xl animate-[fadeIn_0.5s]">
-            SELECT YOUR GUARDIAN
-          </h1>
-          <p className="text-slate-300 mb-8 text-lg">Choose your difficulty and playstyle</p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {Object.entries(CLASS_CONFIG).map(([className, config]) => (
+    // Class Selection Screen
+    if (!selectedClass) {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center z-20 bg-slate-900 overflow-y-auto">
+          <div className="text-center w-full max-w-5xl px-4 min-h-screen md:min-h-0 py-8 md:py-0 flex flex-col justify-center">
+            <div className="mb-4">
+              <h1 className="text-3xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-2 font-bold tracking-tighter drop-shadow-lg">
+                BIODIVERSITY DEFENDER
+              </h1>
+              <p className="text-slate-400 mb-2 text-xs md:text-base">
+                Welcome, <span className="text-green-400 font-bold">{playerName}</span>!
+              </p>
+              <p className="text-slate-500 text-xs md:text-sm">The ecosystem is under attack. Choose a guardian.</p>
+            </div>
+            
+            {/* Leaderboard Button */}
+            <div className="mb-6">
               <button
-                key={className}
-                onClick={() => setSelectedClass(className as HeroClass)}
-                className={`${glassCard} p-8 transition-all duration-300 hover:scale-105 hover:shadow-2xl ${
-                  selectedClass === className ? 'ring-4 ring-emerald-400 scale-105' : ''
-                }`}
+                onClick={() => setShowLeaderboard(true)}
+                className="bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition-all hover:scale-105 flex items-center gap-2 mx-auto"
               >
-                <div className="text-7xl mb-4">{config.difficultyIcon}</div>
-                <h3 className="text-3xl font-black text-white mb-2">{className.toUpperCase()}</h3>
-                <div className={`inline-block px-4 py-1 rounded-full text-sm font-bold mb-4 ${
-                  config.difficulty === 'Easy' ? 'bg-green-500/30 text-green-300' :
-                  config.difficulty === 'Moderate' ? 'bg-yellow-500/30 text-yellow-300' :
-                  'bg-red-500/30 text-red-300'
-                }`}>
-                  {config.difficulty.toUpperCase()}
-                </div>
-                <p className="text-slate-300 text-sm mb-6">{config.description}</p>
-                
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-red-400">❤️</span>
-                      <span className="text-slate-400 text-xs">Health</span>
-                    </div>
-                    <span className="text-white font-bold">{config.maxHealth}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-orange-400">⚔️</span>
-                      <span className="text-slate-400 text-xs">Damage</span>
-                    </div>
-                    <span className="text-white font-bold">{config.strength}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-cyan-400">⚡</span>
-                      <span className="text-slate-400 text-xs">Speed</span>
-                    </div>
-                    <span className="text-white font-bold">{config.speed.toFixed(1)}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded bg-white/5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-purple-400">🎯</span>
-                      <span className="text-slate-400 text-xs">Range</span>
-                    </div>
-                    <span className="text-white font-bold">{config.attackRange}</span>
-                  </div>
-                </div>
+                <span>🏆</span>
+                <span>VIEW LEADERBOARD</span>
               </button>
-            ))}
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full max-w-4xl mx-auto pb-4">
+              {Object.values(HeroClass).map((c) => {
+                const config = CLASS_CONFIG[c];
+                return (
+                  <button 
+                    key={c}
+                    onClick={() => {
+                      setSelectedClass(c);
+                      setAppearance({
+                        primaryColor: config.color,
+                        secondaryColor: PALETTES.secondary[0]
+                      });
+                    }}
+                    className="bg-slate-800 border-2 border-slate-700 hover:border-white hover:bg-slate-750 p-4 rounded-xl transition-all transform hover:-translate-y-1 group shadow-xl relative overflow-hidden flex flex-col items-center h-[380px] md:h-[420px] justify-between"
+                  >
+                    <div className="absolute top-0 right-0 bg-slate-900 border-l border-b border-slate-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl tracking-wider uppercase">
+                      {config.attackType}
+                    </div>
+                    
+                    {/* Top Section */}
+                    <div className="mt-6 flex flex-col items-center w-full">
+                       <div className="w-16 h-16 md:w-20 md:h-20 rounded-full shadow-[0_0_20px_rgba(255,255,255,0.1)] border-4 border-white mb-4 transition-transform group-hover:scale-110" style={{ backgroundColor: config.color }}></div>
+                       <h3 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide">{c}</h3>
+                       <div className="w-12 h-1 bg-slate-600 rounded-full mt-2 mb-2"></div>
+                    </div>
+
+                    {/* Middle Section: Description */}
+                    <div className="flex-grow flex items-center justify-center px-2">
+                        <p className="text-[11px] md:text-xs text-slate-300 text-center leading-relaxed">
+                          {config.description}
+                        </p>
+                    </div>
+                    
+                    {/* Bottom Section: Stats */}
+                    <div className="w-full grid grid-cols-2 gap-2 mt-2">
+                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                          <span className="text-[10px] text-slate-500 font-bold">HP</span>
+                          <span className="text-xs text-white font-mono">{config.maxHealth}</span>
+                       </div>
+                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                          <span className="text-[10px] text-slate-500 font-bold">PWR</span>
+                          <span className="text-xs text-white font-mono">{config.strength}</span>
+                       </div>
+                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                          <span className="text-[10px] text-slate-500 font-bold">SPD</span>
+                          <span className="text-xs text-white font-mono">{config.speed}</span>
+                       </div>
+                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                          <span className="text-[10px] text-slate-500 font-bold">RNG</span>
+                          <span className="text-xs text-white font-mono">{config.attackRange}</span>
+                       </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Back Button */}
+            <button
+              onClick={() => setNameEntered(false)}
+              className="mt-4 text-slate-500 hover:text-slate-300 text-sm transition-colors"
+            >
+              ← Change Name
+            </button>
+
+            {/* Leaderboard Modal */}
+            {showLeaderboard && (
+              <Leaderboard
+                onClose={() => setShowLeaderboard(false)}
+                currentScore={null}
+              />
+            )}
           </div>
+        </div>
+      );
+    } else {
+      // Customization Screen
+      const config = CLASS_CONFIG[selectedClass];
+      return (
+        <div className="absolute inset-0 flex items-center justify-center z-20 bg-slate-900/95 overflow-y-auto p-4">
+          <div className="bg-slate-800 border-4 border-slate-600 p-6 md:p-8 rounded-xl max-w-2xl w-full flex flex-col items-center shadow-2xl my-auto">
+             <h2 className="text-2xl md:text-3xl text-white font-bold mb-6">Customize {selectedClass}</h2>
+             
+             {/* Character Preview Circle */}
+             <div className="relative mb-6">
+                 <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-8 border-white shadow-2xl" style={{ backgroundColor: appearance.primaryColor }}>
+                     <div className="absolute top-1/4 w-full flex justify-center gap-6">
+                         <div className="w-3 h-3 md:w-4 md:h-4 bg-white rounded-full shadow-lg"></div>
+                         <div className="w-3 h-3 md:w-4 md:h-4 bg-white rounded-full shadow-lg"></div>
+                     </div>
+                     <div className="absolute bottom-1/4 w-full flex justify-center">
+                         <div className="w-8 md:w-12 h-1 md:h-2 rounded-full shadow-lg" style={{ backgroundColor: appearance.secondaryColor }}></div>
+                     </div>
+                 </div>
+             </div>
 
-          {selectedClass && (
-            <div className="animate-[slideUp_0.3s_ease-out]">
-              <div className={`${glassCard} p-6 mb-6`}>
-                <h3 className="text-white font-bold text-xl mb-4">🎨 CUSTOMIZE APPEARANCE</h3>
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-slate-300 text-sm mb-2 block">Primary Color</label>
-                    <div className="flex gap-2 flex-wrap justify-center">
-                      {PALETTES.primary.map(color => (
-                        <button
-                          key={color}
-                          onClick={() => setAppearance({...appearance, primaryColor: color})}
-                          className={`w-12 h-12 rounded-full transition-all hover:scale-110 ${appearance.primaryColor === color ? 'ring-4 ring-white scale-110' : ''}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-slate-300 text-sm mb-2 block">Secondary Color</label>
-                    <div className="flex gap-2 flex-wrap justify-center">
-                      {PALETTES.secondary.map(color => (
-                        <button
-                          key={color}
-                          onClick={() => setAppearance({...appearance, secondaryColor: color})}
-                          className={`w-12 h-12 rounded-full transition-all hover:scale-110 ${appearance.secondaryColor === color ? 'ring-4 ring-white scale-110' : ''}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+             {/* Color Selection */}
+             <div className="w-full mb-6 space-y-6">
+                 <div>
+                     <label className="text-white text-sm font-bold mb-3 block">Primary Color</label>
+                     <div className="grid grid-cols-4 md:grid-cols-5 gap-3">
+                         {PALETTES.primary.map(color => (
+                             <button 
+                                 key={color} 
+                                 onClick={() => setAppearance({...appearance, primaryColor: color})}
+                                 className={`w-full h-12 md:h-14 rounded-lg transition-all transform ${appearance.primaryColor === color ? 'ring-4 ring-white scale-105 shadow-xl' : 'ring-2 ring-slate-600 hover:scale-105'}`}
+                                 style={{ backgroundColor: color }}
+                             />
+                         ))}
+                     </div>
+                 </div>
+                 <div>
+                     <label className="text-white text-sm font-bold mb-3 block">Accent Color</label>
+                     <div className="grid grid-cols-4 md:grid-cols-5 gap-3">
+                         {PALETTES.secondary.map(color => (
+                             <button 
+                                 key={color} 
+                                 onClick={() => setAppearance({...appearance, secondaryColor: color})}
+                                 className={`w-full h-12 md:h-14 rounded-lg transition-all transform ${appearance.secondaryColor === color ? 'ring-4 ring-white scale-105 shadow-xl' : 'ring-2 ring-slate-600 hover:scale-105'}`}
+                                 style={{ backgroundColor: color }}
+                             />
+                         ))}
+                     </div>
+                 </div>
+             </div>
 
-              <button
-                onClick={() => onSelectClass(selectedClass!, appearance, playerName)}
-                className={`${glassButton} bg-emerald-500/30 hover:bg-emerald-500/50 text-white font-black py-4 px-12 text-2xl`}
+             {/* Action Buttons */}
+             <div className="flex gap-4 w-full">
+                 <button 
+                     onClick={() => setSelectedClass(null)}
+                     className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 md:py-4 px-6 rounded-lg shadow-lg transition-all"
+                 >
+                     BACK
+                 </button>
+                 <button 
+                     onClick={() => onSelectClass(selectedClass, appearance, playerName)}
+                     className="flex-1 bg-green-600 hover:bg-green-500 text-white font-bold py-3 md:py-4 px-6 rounded-lg shadow-lg transition-transform hover:scale-105"
+                 >
+                     START MISSION
+                 </button>
+             </div>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  // Level Up / Perk Selection Overlay
+  if (gameState === GameState.LEVEL_UP && availablePerks && availablePerks.length > 0) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center z-50 bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div className="bg-slate-800 border-4 border-yellow-500/50 p-6 md:p-8 rounded-xl max-w-4xl w-full shadow-2xl">
+           <h2 className="text-3xl md:text-4xl text-yellow-400 mb-2 font-bold text-center drop-shadow-md">EVOLUTION POINT</h2>
+           <p className="text-slate-300 mb-6 text-center">Choose an adaptation to enhance your abilities</p>
+           
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+               {availablePerks.map(perk => (
+                   <button 
+                       key={perk.id}
+                       onClick={() => setSelectedPerkId(perk.id)}
+                       className={`p-4 md:p-5 rounded-xl transition-all transform hover:-translate-y-1 text-left ${
+                           selectedPerkId === perk.id 
+                               ? 'bg-green-700 border-4 border-green-400 shadow-2xl scale-105' 
+                               : 'bg-slate-700 border-2 border-slate-600 hover:border-green-500'
+                       }`}
+                   >
+                       <div className="text-2xl md:text-3xl mb-2">{perk.icon || '⚡'}</div>
+                       <h3 className="text-base md:text-lg font-bold text-white mb-2">{perk.name}</h3>
+                       <p className="text-xs md:text-sm text-slate-300 leading-relaxed">{perk.description}</p>
+                   </button>
+               ))}
+           </div>
+
+           <button 
+               onClick={() => {
+                   if (selectedPerkId) {
+                       onSelectPerk(selectedPerkId);
+                       setSelectedPerkId(null);
+                   }
+               }}
+               disabled={!selectedPerkId}
+               className={`w-full py-3 md:py-4 font-bold text-lg rounded-lg transition-all ${
+                   selectedPerkId 
+                       ? 'bg-green-600 hover:bg-green-500 text-white shadow-lg hover:scale-105 cursor-pointer' 
+                       : 'bg-slate-600 text-slate-400 cursor-not-allowed'
+               }`}
+           >
+               ADAPT & CONTINUE
+           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Victory / Game Over / Pause States Container
+  if ([GameState.VICTORY, GameState.GAME_OVER, GameState.PAUSED, GameState.GAME_COMPLETED].includes(gameState)) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+        <div className="text-center max-w-4xl w-full">
+          {/* Victory (Boss Defeated) */}
+          {gameState === GameState.VICTORY && (
+            <div className="flex flex-col items-center">
+                 <h1 className="text-5xl md:text-6xl text-green-400 mb-4 font-bold drop-shadow-lg animate-pulse">GUARDIAN DEFEATED</h1>
+                 <p className="text-slate-300 mb-8 text-lg">You've cleared this biome, but the mission continues...</p>
+                 <div className="flex gap-4">
+                     <button onClick={onRestart} className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded shadow-lg transition-transform hover:scale-105">PLAY AGAIN</button>
+                 </div>
+            </div>
+          )}
+
+          {/* Game Over */}
+          {gameState === GameState.GAME_OVER && (
+            <div>
+              <h1 className="text-4xl md:text-5xl text-red-500 mb-4 font-bold drop-shadow-md">DEFEAT</h1>
+              <p className="text-slate-400 mb-8">The invasive forces were too strong.</p>
+              <button 
+                onClick={onRestart}
+                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded shadow-lg transition-transform hover:scale-105"
               >
-                🚀 START MISSION
+                RETRY
               </button>
             </div>
           )}
-        </div>
-      </div>
-    );
-  }
 
-  // Game Over with Glass
-  if (gameState === GameState.GAME_OVER) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-red-900/90 via-slate-900/90 to-black/90 backdrop-blur-md">
-        <div className={`${glassCard} p-12 text-center max-w-2xl animate-[zoomIn_0.5s_ease-out]`}>
-          <h1 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-600 mb-6 drop-shadow-2xl">
-            💀 MISSION FAILED 💀
-          </h1>
-          <p className="text-2xl text-white font-bold mb-2">The corruption spreads...</p>
-          <p className="text-slate-300 mb-8">But hope is not lost, Guardian!</p>
+          {/* Game Completed - Victory Screen with Scoreboard */}
+          {gameState === GameState.GAME_COMPLETED && (
+            <div className="max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+              <div className="mb-6 text-center">
+                <div className="text-6xl mb-4 animate-bounce">🏆</div>
+                <h1 className="text-5xl md:text-6xl text-yellow-400 mb-2 font-bold drop-shadow-lg">VICTORY!</h1>
+                <p className="text-xl text-green-400 font-semibold">PLANET SAVED</p>
+                <p className="text-slate-300 mt-2">You defeated all 5 biome guardians and restored nature!</p>
+              </div>
 
-          <div className={`${glassCard} p-6 mb-6`}>
-            <div className="grid grid-cols-2 gap-4 text-left">
-              <div><span className="text-slate-400">Stage Reached:</span> <span className="text-white font-bold">Stage {stats.stage}</span></div>
-              <div><span className="text-slate-400">Level:</span> <span className="text-white font-bold">{stats.level}</span></div>
-              <div><span className="text-slate-400">Enemies Defeated:</span> <span className="text-white font-bold">{stats.enemiesKilled}</span></div>
-              <div><span className="text-slate-400">Time Survived:</span> <span className="text-white font-bold">{Math.floor(stats.totalPlayTime / 60)}m {stats.totalPlayTime % 60}s</span></div>
-            </div>
-          </div>
+              {/* Scoreboard */}
+              <div className="bg-slate-900/80 p-6 rounded-xl border-2 border-yellow-500/50 space-y-3 text-left">
+                <h2 className="text-2xl text-yellow-400 font-bold mb-4 text-center border-b border-yellow-500/30 pb-2">MISSION REPORT</h2>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Total Time</div>
+                    <div className="text-lg md:text-2xl font-bold text-white">
+                      {Math.floor(stats.totalPlayTime / 60)}m {stats.totalPlayTime % 60}s
+                    </div>
+                  </div>
 
-          <button
-            onClick={onRestart}
-            className={`${glassButton} bg-red-500/30 hover:bg-red-500/50 text-white font-bold py-4 px-12 text-xl`}
-          >
-            🔄 TRY AGAIN
-          </button>
-        </div>
-      </div>
-    );
-  }
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Final Level</div>
+                    <div className="text-lg md:text-2xl font-bold text-blue-400">{stats.level}</div>
+                  </div>
 
-  // Level Up with Glass
-  if (gameState === GameState.LEVEL_UP && availablePerks && availablePerks.length > 0) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center z-30 bg-black/80 backdrop-blur-sm">
-        <div className={`${glassCard} p-8 max-w-4xl w-full mx-4 animate-[zoomIn_0.3s_ease-out]`}>
-          <h2 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-6 text-center">
-            ⚡ EVOLUTION POINT ⚡
-          </h2>
-          <p className="text-center text-white mb-6 text-lg">Level {stats.level} - Choose your upgrade</p>
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Enemies Defeated</div>
+                    <div className="text-lg md:text-2xl font-bold text-red-400">{stats.enemiesKilled}</div>
+                  </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            {availablePerks.map(perk => (
-              <button
-                key={perk.id}
-                onClick={() => setSelectedPerkId(perk.id)}
-                className={`${glassCard} p-6 transition-all hover:scale-105 ${
-                  selectedPerkId === perk.id ? 'ring-4 ring-purple-400 scale-105' : ''
-                } ${perk.rarity === 'legendary' ? 'bg-gradient-to-br from-yellow-500/20 to-orange-500/20' : ''}`}
-              >
-                <div className="text-4xl mb-3">{perk.icon || '⚡'}</div>
-                <h3 className="text-xl font-bold text-white mb-2">{perk.name}</h3>
-                <p className="text-slate-300 text-sm mb-3">{perk.description}</p>
-                <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
-                  perk.rarity === 'legendary' ? 'bg-yellow-500/40 text-yellow-200' :
-                  perk.rarity === 'rare' ? 'bg-purple-500/40 text-purple-200' :
-                  'bg-gray-500/40 text-gray-200'
-                }`}>
-                  {perk.rarity.toUpperCase()}
-                </span>
-              </button>
-            ))}
-          </div>
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Damage Dealt</div>
+                    <div className="text-lg md:text-2xl font-bold text-orange-400">{Math.floor(stats.damageDealt)}</div>
+                  </div>
 
-          <button
-            onClick={() => selectedPerkId && onSelectPerk(selectedPerkId)}
-            disabled={!selectedPerkId}
-            className={`${glassButton} w-full bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold py-4 text-xl ${!selectedPerkId ? 'opacity-40 cursor-not-allowed hover:scale-100' : ''}`}
-          >
-            CONFIRM UPGRADE
-          </button>
-        </div>
-      </div>
-    );
-  }
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Damage Taken</div>
+                    <div className="text-lg md:text-2xl font-bold text-purple-400">{Math.floor(stats.damageTaken)}</div>
+                  </div>
 
-  // Paused with Glass
-  if (gameState === GameState.PAUSED) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center z-20 bg-black/70 backdrop-blur-md">
-        <div className={`${glassCard} p-12 text-center animate-[fadeIn_0.2s]`}>
-          <h1 className="text-5xl font-black text-white mb-8">⏸️ PAUSED</h1>
-          <div className="flex flex-col gap-4">
-            <button onClick={onResume} className={`${glassButton} bg-emerald-500/30 hover:bg-emerald-500/50 text-white font-bold py-4 px-12 text-xl`}>
-              ▶️ RESUME
-            </button>
-            <button onClick={onRestart} className={`${glassButton} bg-red-500/30 hover:bg-red-500/50 text-white font-bold py-4 px-12 text-xl`}>
-              🔄 RESTART
-            </button>
-          </div>
-          <p className="text-slate-400 mt-6 text-sm">Press ESC or I to resume</p>
-        </div>
-      </div>
-    );
-  }
+                  <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
+                    <div className="text-slate-400 text-xs uppercase">Final Score</div>
+                    <div className="text-2xl font-bold text-yellow-400">{stats.score}</div>
+                  </div>
+                </div>
 
-  // Victory with Glass - FIX FINAL SCORE HERE
-  if (gameState === GameState.GAME_COMPLETED) {
-    const finalScore = calculateFinalScore();
-    
-    return (
-      <div className="absolute inset-0 flex items-center justify-center z-20 bg-gradient-to-br from-yellow-900/90 via-orange-900/90 to-red-900/90 backdrop-blur-md overflow-y-auto">
-        <div className="max-w-4xl w-full mx-4 my-8">
-          <div className={`${glassCard} p-8 text-center mb-6 animate-[zoomIn_0.5s_ease-out]`}>
-            <div className="text-8xl mb-6 animate-bounce">🏆</div>
-            <h1 className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-500 mb-4 drop-shadow-2xl">
-              VICTORY!
-            </h1>
-            <p className="text-3xl text-emerald-400 font-bold mb-2">🌍 PLANET SAVED! 🌍</p>
-            <p className="text-white text-xl">You defeated all 5 biome guardians!</p>
-          </div>
-
-          <div className={`${glassCard} p-8 mb-6`}>
-            <h2 className="text-3xl font-black text-yellow-400 mb-6 text-center border-b-2 border-yellow-500/30 pb-4">
-              📊 MISSION REPORT
-            </h2>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div className={`${glassCard} p-4 text-center`}>
-                <div className="text-slate-400 text-sm mb-1">⏱️ Total Time</div>
-                <div className="text-2xl font-bold text-white">
-                  {Math.floor(stats.totalPlayTime / 60)}m {stats.totalPlayTime % 60}s
+                {/* Stage Completion Times */}
+                <div className="mt-4 pt-4 border-t border-slate-700">
+                  <div className="text-slate-400 text-sm uppercase mb-2">Stage Clear Times</div>
+                  <div className="grid grid-cols-5 gap-2">
+                    {stats.stageCompletionTimes.map((time, i) => (
+                      <div key={i} className="bg-slate-800 p-2 rounded text-center">
+                        <div className="text-xs text-slate-400">S{i + 1}</div>
+                        <div className="text-sm font-mono text-white">{Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div className={`${glassCard} p-4 text-center`}>
-                <div className="text-slate-400 text-sm mb-1">📈 Final Level</div>
-                <div className="text-2xl font-bold text-cyan-400">{stats.level}</div>
-              </div>
-              <div className={`${glassCard} p-4 text-center`}>
-                <div className="text-slate-400 text-sm mb-1">💀 Enemies</div>
-                <div className="text-2xl font-bold text-red-400">{stats.enemiesKilled}</div>
-              </div>
-              <div className={`${glassCard} p-4 text-center`}>
-                <div className="text-slate-400 text-sm mb-1">⚔️ Damage Dealt</div>
-                <div className="text-2xl font-bold text-orange-400">{Math.floor(stats.damageDealt)}</div>
-              </div>
-              <div className={`${glassCard} p-4 text-center`}>
-                <div className="text-slate-400 text-sm mb-1">🛡️ Damage Taken</div>
-                <div className="text-2xl font-bold text-purple-400">{Math.floor(stats.damageTaken)}</div>
-              </div>
-              <div className={`${glassCard} p-4 text-center bg-gradient-to-br from-yellow-500/20 to-orange-500/20`}>
-                <div className="text-yellow-300 text-sm mb-1 font-bold">⭐ FINAL SCORE</div>
-                <div className="text-3xl font-black text-yellow-400">{finalScore.toLocaleString()}</div>
+
+              <div className="flex gap-3 mt-6">
+                <button 
+                  onClick={() => {
+                    setCurrentScore({
+                      name: stats.name,
+                      totalTime: stats.totalPlayTime,
+                      score: stats.score,
+                      heroClass: stats.heroClass
+                    });
+                    setShowLeaderboard(true);
+                  }}
+                  className="flex-1 bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3 px-6 rounded shadow-lg transition-transform hover:scale-105 flex items-center justify-center gap-2"
+                >
+                  <span>🏆</span>
+                  <span>SUBMIT TO LEADERBOARD</span>
+                </button>
+                <button 
+                  onClick={onRestart}
+                  className="flex-1 bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-6 rounded shadow-lg transition-transform hover:scale-105"
+                >
+                  PLAY AGAIN
+                </button>
               </div>
             </div>
+          )}
 
-            <div className={`${glassCard} p-4 mt-6`}>
-              <div className="text-slate-300 text-sm mb-3 font-semibold">🏁 Stage Clear Times</div>
-              <div className="grid grid-cols-5 gap-2">
-                {stats.stageCompletionTimes.map((time, i) => (
-                  <div key={i} className={`${glassCard} p-2 text-center`}>
-                    <div className="text-xs text-slate-400">S{i + 1}</div>
-                    <div className="text-sm font-bold text-white">{Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}</div>
-                  </div>
-                ))}
+          {/* Pause */}
+          {gameState === GameState.PAUSED && (
+            <div>
+                <h2 className="text-3xl text-white mb-6 font-bold tracking-[0.2em] border-b border-slate-600 pb-4 inline-block">PAUSED</h2>
+                
+                <div className="text-left bg-slate-900/50 p-6 rounded-lg mb-8 text-sm space-y-3 border border-slate-700">
+                   <div className="flex justify-between border-b border-slate-800 pb-2">
+                       <span className="text-slate-400">Class</span>
+                       <span className="font-bold text-green-400">{stats.heroClass}</span>
+                   </div>
+                   <div className="flex justify-between border-b border-slate-800 pb-2">
+                       <span className="text-slate-400">Mission</span>
+                       <span className="font-bold text-white">{stats.currentQuest.title}</span>
+                   </div>
+                   <div className="flex justify-between">
+                       <span className="text-slate-400">Level</span>
+                       <span className="font-bold text-blue-400">{stats.level}</span>
+                   </div>
+                </div>
+
+                <div className="flex justify-center gap-4">
+                  <button onClick={onResume} className="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-6 rounded transition-colors w-32">RESUME</button>
+                  <button onClick={onRestart} className="bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-6 rounded transition-colors w-32">QUIT</button>
               </div>
             </div>
-          </div>
-
-          <div className="flex gap-4">
-            <button
-              onClick={() => {
-                setCurrentScore({
-                  name: stats.name,
-                  totalTime: stats.totalPlayTime,
-                  score: finalScore,
-                  heroClass: stats.heroClass
-                });
-                setShowLeaderboard(true);
-              }}
-              className={`${glassButton} flex-1 bg-yellow-500/30 hover:bg-yellow-500/50 text-white font-bold py-4 text-xl flex items-center justify-center gap-2`}
-            >
-              <span>🏆</span>
-              <span>SUBMIT TO LEADERBOARD</span>
-            </button>
-            <button
-              onClick={onRestart}
-              className={`${glassButton} flex-1 bg-emerald-500/30 hover:bg-emerald-500/50 text-white font-bold py-4 text-xl`}
-            >
-              🔄 PLAY AGAIN
-            </button>
-          </div>
+          )}
         </div>
+       
+        {/* Leaderboard Modal */}
+        {showLeaderboard && (
+          <Leaderboard
+            onClose={() => {
+              setShowLeaderboard(false);
+              setCurrentScore(null);
+            }}
+            currentScore={currentScore}
+          />
+        )}
       </div>
     );
   }
 
   return null;
 };
-
+  
 export default Menu;
