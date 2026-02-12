@@ -113,34 +113,43 @@ export const INVULNERABILITY_FRAMES = 60; // Increased to 1s
 
 export const CLASS_CONFIG = {
   Guardian: {
-    maxHealth: 300,
-    strength: 30,
-    speed: 1.2, // Slowed down from 2.2 for weight
-    color: '#2ecc71', // Green for Forest Warden
-    description: "Forest Warden. Protects the grove with nature's might.",
+    maxHealth: 350,
+    strength: 35,
+    speed: 1.4,
+    color: '#2ecc71',
+    description: "🛡️ EASY MODE - Forest Warden with high defense and health",
+    difficulty: "Easy",
+    difficultyIcon: "🟢",
     attackType: 'melee',
-    attackRange: 70,
-    attackCooldown: 35 // Slower attacks
+    attackRange: 80,
+    attackCooldown: 30,
+    blockKey: 'c'
   },
   Scout: {
-    maxHealth: 180,
-    strength: 20,
-    speed: 1.8, // Slowed down from 3.5
-    color: '#f1c40f', // Yellow/Orange for Ranger
-    description: "Bio-Ranger. Tracks invasive threats swiftly.",
+    maxHealth: 200,
+    strength: 22,
+    speed: 2.2,
+    color: '#f1c40f',
+    description: "⚡ MODERATE MODE - Bio-Ranger with balanced fast combat",
+    difficulty: "Moderate",
+    difficultyIcon: "🟡",
     attackType: 'melee',
-    attackRange: 50,
-    attackCooldown: 20
+    attackRange: 55,
+    attackCooldown: 18,
+    blockKey: 'c'
   },
   Scientist: {
-    maxHealth: 160,
-    strength: 25,
-    speed: 1.5, // Slowed down from 2.8
-    color: '#3498db', // Blue for Ecologist
-    description: "Ecologist. Uses tech to restore habitats.",
+    maxHealth: 140,
+    strength: 28,
+    speed: 1.6,
+    color: '#3498db',
+    description: "🔥 HARD MODE - Ecologist with powerful ranged attacks",
+    difficulty: "Hard",
+    difficultyIcon: "🔴",
     attackType: 'ranged',
-    attackRange: 400,
-    attackCooldown: 45
+    attackRange: 450,
+    attackCooldown: 48, // 48 frames ÷ 60 fps = 0.8 seconds between shots
+    blockKey: 'c'
   }
 };
 
