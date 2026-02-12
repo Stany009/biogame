@@ -229,7 +229,7 @@ const GameContainer: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-[800px] mx-auto">
+    <div className="relative w-full max-w-[1400px] mx-auto">
       <div 
         className="relative rounded-xl overflow-hidden shadow-2xl border-2 md:border-4 border-slate-700 bg-black w-full"
         style={{ aspectRatio: '4/3' }}
