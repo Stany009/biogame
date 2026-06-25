@@ -6,7 +6,6 @@ export enum GameState {
   GAME_OVER,
   LEVEL_UP,
   VICTORY,
-  DIALOGUE,
   STAGE_CLEARED,
   GAME_COMPLETED,
   CUTSCENE
@@ -51,13 +50,6 @@ export interface CharacterAppearance {
   secondaryColor: string; // Trim/Skin
 }
 
-export interface Dialogue {
-  speaker: string;
-  text: string;
-  avatar?: string; // Emoji or color code
-  isEndGame?: boolean; // If true, trigger next stage after reading
-}
-
 export interface PlayerStats {
   heroClass: HeroClass;
   name: string;
@@ -77,7 +69,6 @@ export interface PlayerStats {
   appearance: CharacterAppearance;
   stage: number;
   equippedWeapon: Weapon | null;
-  currentDialogue: Dialogue | null; 
   questTarget: { x: number, y: number } | null; // Nearest target for HUD arrow
   stageCompletionTimes: number[]; // Time in seconds for each stage cleared
   totalPlayTime: number; // Total time in seconds

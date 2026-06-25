@@ -1,5 +1,5 @@
-import { SCREEN_WIDTH, SCREEN_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, COLORS, CLASS_CONFIG, PERKS, INVULNERABILITY_FRAMES, getQuestsForStage, BIOMES, WEAPONS, AGGRO_RANGE, DEAGGRO_RANGE, STORY_SCRIPTS } from '../constants';
-import { GameState, PlayerStats, HeroClass, Perk, Quest, CharacterAppearance, Weapon, Dialogue } from '../types';
+import { SCREEN_WIDTH, SCREEN_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, COLORS, CLASS_CONFIG, PERKS, INVULNERABILITY_FRAMES, BIOMES, WEAPONS, AGGRO_RANGE, DEAGGRO_RANGE } from '../constants';
+import { GameState, PlayerStats, HeroClass, CharacterAppearance, Weapon, Perk, Quest } from '../types';
 import { STORY_CAMPAIGN } from './StoryConfig';
 
 // Helper for collision
@@ -1532,13 +1532,21 @@ export class GameEngine {
       attackRangeMultiplier: 1,
       inventory: [],
       score: 0,
-      currentQuest: getQuestsForStage(1)[0],
+      currentQuest: {
+          id: 1,
+          title: "Starting...",
+          description: "",
+          targetType: 'kill',
+          targetAmount: 1,
+          currentAmount: 0,
+          completed: false,
+          rewardXp: 0
+      },
       questsCompleted: 0,
       bossWeakness: 0,
       appearance: { primaryColor: COLORS.PLAYER, secondaryColor: COLORS.ACCENT }, 
       stage: 1,
       equippedWeapon: null,
-      currentDialogue: null,
       questTarget: null,
       stageCompletionTimes: [],
       totalPlayTime: 0,
@@ -1566,13 +1574,21 @@ export class GameEngine {
         attackRangeMultiplier: 1,
         inventory: [],
         score: 0,
-        currentQuest: getQuestsForStage(1)[0],
+        currentQuest: {
+          id: 1,
+          title: "Starting...",
+          description: "",
+          targetType: 'kill',
+          targetAmount: 1,
+          currentAmount: 0,
+          completed: false,
+          rewardXp: 0
+        },
         questsCompleted: 0,
         bossWeakness: 0,
         appearance,
         stage: 1,
         equippedWeapon: null,
-        currentDialogue: null,
         questTarget: null,
         stageCompletionTimes: [],
         totalPlayTime: 0,
@@ -1611,12 +1627,21 @@ export class GameEngine {
     
     const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
     const questIndex = this.stats.questsCompleted % 1; // 1 quest per stage now
-    this.stats.currentQuest = JSON.parse(JSON.stringify(stageConfig.quest));
+    this.stats.currentQuest = {
+        id: stageConfig.stageNumber,
+        title: stageConfig.title,
+        description: stageConfig.description,
+        targetType: 'kill',
+        targetAmount: stageConfig.targetKills,
+        currentAmount: 0,
+        completed: false,
+        rewardXp: 100 * stageConfig.stageNumber
+    };
     
     if (this.stats.stage === 1 && questIndex === 0 && this.stats.questsCompleted === 0) {
-        this.stats.currentCutscene = stageConfig.intro;
+        this.stats.currentCutscene = stageConfig.introCutscene;
     } else if (questIndex === 0) {
-        this.stats.currentCutscene = stageConfig.intro;
+        this.stats.currentCutscene = stageConfig.introCutscene;
     }
 
     this.shakeTimer = 0;
@@ -1649,32 +1674,7 @@ export class GameEngine {
     }
   }
 
-  startNextQuest() {
-      const stageQuests = getQuestsForStage(this.stats.stage);
-      const questIndex = this.stats.questsCompleted % stageQuests.length;
-      this.stats.currentQuest = JSON.parse(JSON.stringify(stageQuests[questIndex]));
-      this.spawnEnemiesForQuest();
-      this.onStatsUpdate({...this.stats});
-  }
 
-  triggerDialogue(dialogue: Dialogue) {
-      this.stats.currentDialogue = dialogue;
-      this.dialogueTimer = 30; // 0.5s cooldown before user can dismiss
-      this.setState(GameState.DIALOGUE);
-      this.onStatsUpdate({...this.stats});
-  }
-
-  advanceDialogue() {
-      if (this.dialogueTimer > 0) return;
-
-      if (this.stats.currentDialogue?.isEndGame) {
-          this.stats.currentDialogue = null;
-          this.startStageClear();
-      } else {
-          this.stats.currentDialogue = null;
-          this.setState(GameState.PLAYING);
-      }
-  }
 
   startStageClear() {
       // Record stage completion time
@@ -1688,10 +1688,10 @@ export class GameEngine {
 
   advanceCutscene() {
       const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
-      if (this.stats.currentCutscene === stageConfig.intro) {
+      if (this.stats.currentCutscene === stageConfig.introCutscene) {
           this.stats.currentCutscene = undefined;
           this.setState(GameState.PLAYING);
-      } else if (this.stats.currentCutscene === stageConfig.outro) {
+      } else if (this.stats.currentCutscene === stageConfig.outroCutscene) {
           this.stats.currentCutscene = undefined;
           this.advanceStage();
       } else {
@@ -1784,10 +1784,7 @@ export class GameEngine {
           // Boss weakness feature removed
           this.enemies.push(boss);
           
-          const scriptId = Math.min(this.stats.stage, 5); // Cap at 5 for story scripts
-          // @ts-ignore
-          const script = STORY_SCRIPTS[scriptId];
-          if (script) this.triggerDialogue(script.boss);
+
       }
   }
 
@@ -1797,10 +1794,7 @@ export class GameEngine {
   }
 
   handleInput(key: string, pressed: boolean) {
-      if (pressed && this.state === GameState.DIALOGUE && key === ' ') {
-          this.advanceDialogue();
-          return;
-      }
+
       if (pressed) this.gamepadState.active = false;
       switch(key.toLowerCase()) {
           case 'w': case 'arrowup': this.keys.up = pressed; break;
@@ -1816,10 +1810,7 @@ export class GameEngine {
                        Math.abs(axes.rx) > 0.25 || Math.abs(axes.ry) > 0.25 ||
                        buttons.attack || buttons.dash || buttons.block;
       if (hasInput) this.gamepadState.active = true;
-      if (this.state === GameState.DIALOGUE && buttons.attack) { 
-          this.advanceDialogue();
-          return;
-      }
+
       if (this.gamepadState.active) {
           this.gamepadState.axes = axes;
           this.gamepadState.buttons = buttons;
@@ -1973,23 +1964,8 @@ export class GameEngine {
       this.stats.xp += q.rewardXp;
       this.stats.questsCompleted++;
       this.checkLevelUp();
-      if (q.id === 3) {
-          this.floatingTexts.push(new FloatingText(this.player!.x, this.player!.y - 50, "STAGE CLEARED!", COLORS.ACCENT));
-          const scriptId = Math.min(this.stats.stage, 5); // Use appropriate script (1-5)
-          // @ts-ignore
-          const script = STORY_SCRIPTS[scriptId];
-          if (script) {
-              this.triggerDialogue({ ...script.end, isEndGame: true });
-          } else {
-              // Fallback if no script is present
-              this.startStageClear();
-          }
-      } else {
-          this.floatingTexts.push(new FloatingText(this.player!.x, this.player!.y - 50, "OBJECTIVE COMPLETE!", COLORS.ACCENT));
-          setTimeout(() => {
-              this.startNextQuest();
-          }, 2000);
-      }
+      this.floatingTexts.push(new FloatingText(this.player!.x, this.player!.y - 50, "STAGE CLEARED!", COLORS.ACCENT));
+      this.startStageClear();
   }
 
   checkLevelUp() {
@@ -2067,19 +2043,12 @@ export class GameEngine {
   }
 
   update() {
-      if (this.dialogueTimer > 0) this.dialogueTimer--;
-
-      if (this.state === GameState.DIALOGUE) {
-          this.onStatsUpdate({...this.stats});
-          return;
-      }
-
       if (this.state === GameState.STAGE_CLEARED) {
           this.stageClearTimer--;
           if (this.stageClearTimer <= 0) {
               const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
-              if (stageConfig.outro) {
-                  this.stats.currentCutscene = stageConfig.outro;
+              if (stageConfig.outroCutscene) {
+                  this.stats.currentCutscene = stageConfig.outroCutscene;
                   this.setState(GameState.CUTSCENE);
               } else {
                   this.advanceStage();

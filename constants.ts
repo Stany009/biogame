@@ -22,34 +22,6 @@ export const COLORS = {
   SHIELD: '#3498db'
 };
 
-export const STORY_SCRIPTS = {
-  1: {
-    start: { speaker: "HQ", text: "Guardian, the Ancient Forest is detecting high toxicity levels. Invasive species are rooting in. Clear the area.", avatar: "📡" },
-    boss: { speaker: "SYSTEM", text: "WARNING: A Corrupted Treant has been detected. It's defending the pollution source!", avatar: "⚠️" },
-    end: { speaker: "HQ", text: "Excellent work. The forest is stabilizing. However, the source seems to be coming from the Wastelands. Proceed immediately.", avatar: "📡" }
-  },
-  2: {
-    start: { speaker: "HQ", text: "This used to be a river delta. Now it's the Scorched Wasteland. Poachers are harvesting the geothermal energy. Stop them.", avatar: "📡" },
-    boss: { speaker: "Poacher Lord", text: "Hey! You're interrupting my profits! Deploying the Iron Tank!", avatar: "💀" },
-    end: { speaker: "HQ", text: "Tank destroyed. We've traced the sludge pipeline to a Refinery. That's the heart of the corruption. Prepare yourself.", avatar: "📡" }
-  },
-  3: {
-    start: { speaker: "HQ", text: "The Toxic Refinery. The air here is deadly. Watch out for sludge vents and chemical spills.", avatar: "📡" },
-    boss: { speaker: "The Director", text: "Profit is the only nature I care about! You will be liquidated!", avatar: "🎩" },
-    end: { speaker: "HQ", text: "Refinery shut down. The corruption is spreading north. Move to the Frozen Tundra!", avatar: "📡" }
-  },
-  4: {
-    start: { speaker: "HQ", text: "The Frozen Tundra. Ice drilling operations have awakened something ancient. Tread carefully.", avatar: "📡" },
-    boss: { speaker: "SYSTEM", text: "ALERT: Cryogenic war machine activated! Temperature dropping rapidly!", avatar: "❄️" },
-    end: { speaker: "HQ", text: "The ice fortress is destroyed. Final contamination source detected in the Deep Ocean. This is it, Guardian!", avatar: "📡" }
-  },
-  5: {
-    start: { speaker: "HQ", text: "Deep Ocean Trench. This is where it all began. The ancient corruption's heart. End this!", avatar: "📡" },
-    boss: { speaker: "Ancient Entity", text: "I am eternal. Your world was mine before you existed...", avatar: "🌊" },
-    end: { speaker: "HQ", text: "INCREDIBLE! The entity is destroyed! The planet is healing! YOU SAVED THE WORLD, GUARDIAN!", avatar: "🏆", isEndGame: true }
-  }
-};
-
 export const BIOMES = [
   { 
     name: 'Ancient Forest', 
@@ -161,45 +133,3 @@ export const WEAPONS: Weapon[] = [
     { id: 'w5', name: 'Railgun', damageBonus: 30, rangeBonus: 200, cooldownMult: 1.3, color: '#8e44ad', rarity: 'rare', type: 'ranged' },
     { id: 'w6', name: 'Storm Cannon', damageBonus: 60, rangeBonus: 100, cooldownMult: 0.7, color: '#00ffff', rarity: 'legendary', type: 'ranged' }
 ];
-
-export function getQuestsForStage(stage: number): Quest[] {
-  // Biome names loop
-  const biomeNames = ["Rainforest", "Wasteland", "Refinery", "Tundra", "Ocean"];
-  const location = biomeNames[(stage - 1) % biomeNames.length];
-  
-  return [
-    {
-      id: 1,
-      title: `Clear the ${location}`,
-      description: `Invasive forces have been spotted in the ${location}. Defeat 5 scouts.`,
-      targetType: 'kill',
-      targetAmount: 5,
-      currentAmount: 0,
-      completed: false,
-      rewardXp: 100 * stage
-    },
-    {
-      id: 2,
-      title: "Heavy Resistance",
-      description: "Armored units are guarding the area. Destroy 3 heavy units.",
-      targetType: 'kill',
-      targetAmount: 3,
-      currentAmount: 0,
-      completed: false,
-      rewardXp: 200 * stage
-    },
-    {
-      id: 3,
-      title: "Biome Guardian",
-      description: `The Corrupted Controller of the ${location} has awakened. Destroy it!`,
-      targetType: 'kill',
-      targetAmount: 1, // Boss
-      currentAmount: 0,
-      completed: false,
-      rewardXp: 1000 * stage
-    }
-  ];
-}
-
-// Backward compatibility for initial load if needed, though we will use the generator
-export const QUESTS: Quest[] = getQuestsForStage(1);

@@ -47,7 +47,7 @@ const GameContainer: React.FC = () => {
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (isPressed) {
-        if (engineRef.current.state === GameState.DIALOGUE && e.code === 'Space') { engineRef.current.advanceDialogue(); return; }
+
         if (e.code === 'Space') engineRef.current.dash();
         if (e.key.toLowerCase() === 'k') engineRef.current.attack();
         if (e.key.toLowerCase() === 'i' || e.code === 'Escape') engineRef.current.setState(engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED);
@@ -114,12 +114,6 @@ const GameContainer: React.FC = () => {
     if (!engineRef.current) return;
     
     e.preventDefault();
-    
-    if (engineRef.current.state === GameState.DIALOGUE) { 
-      engineRef.current.advanceDialogue(); 
-      return; 
-    }
-    
     if (engineRef.current.state === GameState.PLAYING) {
       if (e.button === 0 || e.button === 2) {
         engineRef.current.attack();
@@ -135,7 +129,7 @@ const GameContainer: React.FC = () => {
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!engineRef.current || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
-    Array.from(e.changedTouches).forEach(touch => {
+      Array.from(e.changedTouches as any).forEach((touch: any) => {
       if ((touch.clientX - rect.left) < rect.width / 2 && !joystickRef.current.active) {
         joystickRef.current = { active: true, startX: touch.clientX, startY: touch.clientY, id: touch.identifier };
         setJoystickPos({ bx: touch.clientX, by: touch.clientY, kx: touch.clientX, ky: touch.clientY });
@@ -145,7 +139,7 @@ const GameContainer: React.FC = () => {
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!engineRef.current) return;
     e.preventDefault();
-    Array.from(e.changedTouches).forEach(touch => {
+      Array.from(e.changedTouches as any).forEach((touch: any) => {
       if (touch.identifier !== joystickRef.current.id) return;
       const dx = touch.clientX - joystickRef.current.startX;
       const dy = touch.clientY - joystickRef.current.startY;
@@ -161,7 +155,7 @@ const GameContainer: React.FC = () => {
     });
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
-    Array.from(e.changedTouches).forEach(touch => {
+      Array.from(e.changedTouches as any).forEach((touch: any) => {
       if (touch.identifier !== joystickRef.current.id) return;
       joystickRef.current = { active: false, startX: 0, startY: 0, id: -1 };
       setJoystickPos(null);
@@ -169,7 +163,7 @@ const GameContainer: React.FC = () => {
     });
   };
 
-  const isPlaying = gameState === GameState.PLAYING || gameState === GameState.DIALOGUE;
+  const isPlaying = gameState === GameState.PLAYING;
 
   return (
     <div className="relative w-full max-w-[800px] mx-auto">

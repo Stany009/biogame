@@ -9,8 +9,8 @@ interface HUDProps {
 const HUD: React.FC<HUDProps> = ({ stats, gameState }) => {
   const [showObjectives, setShowObjectives] = useState(true);
 
-  // Allow HUD to render in DIALOGUE state as well to see context
-  if (gameState !== GameState.PLAYING && gameState !== GameState.LEVEL_UP && gameState !== GameState.VICTORY && gameState !== GameState.DIALOGUE) return null;
+  // Allow HUD to render in CUTSCENE state as well to see context if needed, but primarily PLAYING
+  if (gameState !== GameState.PLAYING && gameState !== GameState.LEVEL_UP && gameState !== GameState.VICTORY) return null;
 
   // Calculate health color
   const hpPct = stats.currentHealth / stats.maxHealth;
@@ -22,7 +22,7 @@ const HUD: React.FC<HUDProps> = ({ stats, gameState }) => {
 
   const quest = stats.currentQuest;
   const weapon = stats.equippedWeapon;
-  const dialogue = stats.currentDialogue;
+
 
   return (
     <div className="absolute inset-0 pointer-events-none p-2 md:p-4 flex flex-col justify-between text-xs md:text-sm">
@@ -110,29 +110,8 @@ const HUD: React.FC<HUDProps> = ({ stats, gameState }) => {
         </div>
       </div>
 
-      {/* Story Dialogue Overlay */}
-      {dialogue && (
-          <div className="absolute inset-x-0 bottom-12 md:bottom-20 flex justify-center pointer-events-auto px-2 md:px-4">
-              <div className="bg-slate-900/95 border-2 border-white/50 p-3 md:p-6 rounded-xl w-full max-w-2xl shadow-2xl flex gap-3 md:gap-6 items-center animate-in slide-in-from-bottom-10 fade-in duration-300">
-                  <div className="text-2xl md:text-4xl bg-slate-800 p-2 md:p-3 rounded-full border border-slate-600 shadow-inner w-12 h-12 md:w-16 md:h-16 flex items-center justify-center shrink-0">
-                      {dialogue.avatar || '📡'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                      <div className="text-yellow-400 font-bold uppercase tracking-widest text-[9px] md:text-xs mb-0.5 md:mb-1">{dialogue.speaker}</div>
-                      <div className="text-white text-xs md:text-base lg:text-lg leading-relaxed font-mono">
-                          {dialogue.text}
-                      </div>
-                      <div className="mt-1 md:mt-2 text-right text-[9px] md:text-[10px] text-slate-400 animate-pulse">
-                          PRESS SPACE ►
-                      </div>
-                  </div>
-              </div>
-          </div>
-      )}
-
-      {/* Bottom Controls (Only show if not in dialogue) - Hidden on small screens */}
-      {!dialogue && (
-          <div className="hidden md:flex justify-center">
+      {/* Bottom Controls - Hidden on small screens */}
+      <div className="hidden md:flex justify-center">
               <div className="bg-slate-900 bg-opacity-90 px-4 md:px-6 py-1.5 md:py-2 rounded-full border border-slate-600 text-[9px] md:text-[10px] text-slate-300 flex gap-3 md:gap-6 shadow-lg">
                  <span><b className="text-white bg-slate-700 px-1 rounded">WASD</b> MOVE</span>
                  <span><b className="text-white bg-slate-700 px-1 rounded">MOUSE</b> AIM/ATTACK</span>
@@ -140,7 +119,6 @@ const HUD: React.FC<HUDProps> = ({ stats, gameState }) => {
                  <span><b className="text-white bg-slate-700 px-1 rounded">L</b> BLOCK</span>
               </div>
           </div>
-      )}
     </div>
   );
 };

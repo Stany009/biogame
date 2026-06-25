@@ -38,8 +38,8 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
     }
   }, [gameState]);
 
-  // Don't render menu overlay during gameplay or dialogue
-  if (gameState === GameState.PLAYING || gameState === GameState.DIALOGUE) return null;
+  // Don't render menu overlay during gameplay or cutscene
+  if (gameState === GameState.PLAYING || gameState === GameState.CUTSCENE) return null;
 
   // Stage Cleared Overlay (Animated)
   if (gameState === GameState.STAGE_CLEARED) {
