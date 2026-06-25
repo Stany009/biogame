@@ -144,13 +144,13 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
         <div className="absolute inset-0 flex items-center justify-center z-20 bg-slate-900 overflow-y-auto">
           <div className="text-center w-full max-w-5xl px-4 min-h-screen md:min-h-0 py-8 md:py-0 flex flex-col justify-center">
             <div className="mb-4">
-              <h1 className="text-3xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-2 font-bold tracking-tighter drop-shadow-lg">
+              <h1 className="text-3xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-2 font-bold tracking-tighter drop-shadow-lg font-mono">
                 BIODIVERSITY DEFENDER
               </h1>
-              <p className="text-slate-400 mb-2 text-xs md:text-base">
+              <p className="text-slate-400 mb-2 text-xs md:text-base font-mono">
                 Welcome, <span className="text-green-400 font-bold">{playerName}</span>!
               </p>
-              <p className="text-slate-500 text-xs md:text-sm">The ecosystem is under attack. Choose a guardian.</p>
+              <p className="text-slate-500 text-xs md:text-sm font-mono">The ecosystem is under attack. Choose a guardian.</p>
             </div>
             
             {/* Leaderboard Button */}
@@ -164,7 +164,7 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
               </button>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full max-w-4xl mx-auto pb-4">
+            <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full max-w-4xl mx-auto pb-4 justify-center">
               {Object.values(HeroClass).map((c) => {
                 const config = CLASS_CONFIG[c];
                 return (
@@ -177,21 +177,21 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
                         secondaryColor: PALETTES.secondary[0]
                       });
                     }}
-                    className="bg-slate-800 border-2 border-slate-700 hover:border-white hover:bg-slate-750 p-4 rounded-xl transition-all transform hover:-translate-y-1 group shadow-xl relative overflow-hidden flex flex-col items-center h-[380px] md:h-[420px] justify-between"
+                    className="bg-slate-800 border-2 border-slate-700 hover:border-white hover:bg-slate-750 p-4 rounded-sm transition-all transform hover:-translate-y-1 group shadow-[4px_4px_0_0_rgba(0,0,0,0.5)] relative overflow-hidden flex flex-col items-center flex-1 h-auto min-h-[300px] justify-between font-mono"
                   >
-                    <div className="absolute top-0 right-0 bg-slate-900 border-l border-b border-slate-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl tracking-wider uppercase">
+                    <div className="absolute top-0 right-0 bg-slate-900 border-l border-b border-slate-600 text-white text-[10px] font-bold px-3 py-1 tracking-wider uppercase">
                       {config.attackType}
                     </div>
                     
                     {/* Top Section */}
                     <div className="mt-6 flex flex-col items-center w-full">
-                       <div className="w-16 h-16 md:w-20 md:h-20 rounded-full shadow-[0_0_20px_rgba(255,255,255,0.1)] border-4 border-white mb-4 transition-transform group-hover:scale-110" style={{ backgroundColor: config.color }}></div>
-                       <h3 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide">{c}</h3>
-                       <div className="w-12 h-1 bg-slate-600 rounded-full mt-2 mb-2"></div>
+                       <div className="w-16 h-16 rounded-sm shadow-[0_0_20px_rgba(255,255,255,0.1)] border-4 border-white mb-4 transition-transform group-hover:scale-110" style={{ backgroundColor: config.color }}></div>
+                       <h3 className="text-xl font-bold text-white uppercase tracking-wide">{c}</h3>
+                       <div className="w-12 h-1 bg-slate-600 mt-2 mb-2"></div>
                     </div>
 
                     {/* Middle Section: Description */}
-                    <div className="flex-grow flex items-center justify-center px-2">
+                    <div className="flex-grow flex items-center justify-center px-2 py-4">
                         <p className="text-[11px] md:text-xs text-slate-300 text-center leading-relaxed">
                           {config.description}
                         </p>
@@ -199,21 +199,21 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
                     
                     {/* Bottom Section: Stats */}
                     <div className="w-full grid grid-cols-2 gap-2 mt-2">
-                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                       <div className="bg-slate-900 p-2 border border-slate-700 flex justify-between items-center">
                           <span className="text-[10px] text-slate-500 font-bold">HP</span>
-                          <span className="text-xs text-white font-mono">{config.maxHealth}</span>
+                          <span className="text-xs text-white">{config.maxHealth}</span>
                        </div>
-                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                       <div className="bg-slate-900 p-2 border border-slate-700 flex justify-between items-center">
                           <span className="text-[10px] text-slate-500 font-bold">PWR</span>
-                          <span className="text-xs text-white font-mono">{config.strength}</span>
+                          <span className="text-xs text-white">{config.strength}</span>
                        </div>
-                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                       <div className="bg-slate-900 p-2 border border-slate-700 flex justify-between items-center">
                           <span className="text-[10px] text-slate-500 font-bold">SPD</span>
-                          <span className="text-xs text-white font-mono">{config.speed}</span>
+                          <span className="text-xs text-white">{config.speed}</span>
                        </div>
-                       <div className="bg-slate-900 p-2 rounded border border-slate-700 flex justify-between items-center">
+                       <div className="bg-slate-900 p-2 border border-slate-700 flex justify-between items-center">
                           <span className="text-[10px] text-slate-500 font-bold">RNG</span>
-                          <span className="text-xs text-white font-mono">{config.attackRange}</span>
+                          <span className="text-xs text-white">{config.attackRange}</span>
                        </div>
                     </div>
                   </button>

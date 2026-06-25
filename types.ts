@@ -7,8 +7,9 @@ export enum GameState {
   LEVEL_UP,
   VICTORY,
   DIALOGUE,
-  STAGE_CLEARED, // New state for transition animation
-  GAME_COMPLETED // Game completed after 5 stages
+  STAGE_CLEARED,
+  GAME_COMPLETED,
+  CUTSCENE
 }
 
 export enum HeroClass {
@@ -80,6 +81,7 @@ export interface PlayerStats {
   questTarget: { x: number, y: number } | null; // Nearest target for HUD arrow
   stageCompletionTimes: number[]; // Time in seconds for each stage cleared
   totalPlayTime: number; // Total time in seconds
+  currentCutscene?: any[]; // To pass to UI
   enemiesKilled: number; // Total enemies killed
   damageDealt: number; // Total damage dealt
   damageTaken: number; // Total damage taken

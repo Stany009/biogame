@@ -1,5 +1,6 @@
 import { SCREEN_WIDTH, SCREEN_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT, COLORS, CLASS_CONFIG, PERKS, INVULNERABILITY_FRAMES, getQuestsForStage, BIOMES, WEAPONS, AGGRO_RANGE, DEAGGRO_RANGE, STORY_SCRIPTS } from '../constants';
 import { GameState, PlayerStats, HeroClass, Perk, Quest, CharacterAppearance, Weapon, Dialogue } from '../types';
+import { STORY_CAMPAIGN } from './StoryConfig';
 
 // Helper for collision
 function rectIntersect(r1: any, r2: any) {
@@ -1608,16 +1609,14 @@ export class GameEngine {
        this.stageStartTime = Date.now(); // Reset stage timer for new stages
     }
     
-    const stageQuests = getQuestsForStage(this.stats.stage);
-    const questIndex = this.stats.questsCompleted % stageQuests.length;
-    this.stats.currentQuest = JSON.parse(JSON.stringify(stageQuests[questIndex]));
+    const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
+    const questIndex = this.stats.questsCompleted % 1; // 1 quest per stage now
+    this.stats.currentQuest = JSON.parse(JSON.stringify(stageConfig.quest));
     
-    if (questIndex === 0) {
-        // Boss weakness feature removed
-        const scriptId = Math.min(this.stats.stage, 5); // Use appropriate script
-        // @ts-ignore
-        const script = STORY_SCRIPTS[scriptId];
-        if (script) this.triggerDialogue(script.start);
+    if (this.stats.stage === 1 && questIndex === 0 && this.stats.questsCompleted === 0) {
+        this.stats.currentCutscene = stageConfig.intro;
+    } else if (questIndex === 0) {
+        this.stats.currentCutscene = stageConfig.intro;
     }
 
     this.shakeTimer = 0;
@@ -1643,7 +1642,9 @@ export class GameEngine {
     this.spawnEnemiesForQuest();
     this.spawnHazards();
     
-    if (!this.stats.currentDialogue) {
+    if (this.stats.currentCutscene) {
+        this.setState(GameState.CUTSCENE);
+    } else {
         this.setState(GameState.PLAYING);
     }
   }
@@ -1683,6 +1684,20 @@ export class GameEngine {
       this.setState(GameState.STAGE_CLEARED);
       this.stageClearTimer = 180; // 3 seconds at 60fps
       this.onStatsUpdate({...this.stats});
+  }
+
+  advanceCutscene() {
+      const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
+      if (this.stats.currentCutscene === stageConfig.intro) {
+          this.stats.currentCutscene = undefined;
+          this.setState(GameState.PLAYING);
+      } else if (this.stats.currentCutscene === stageConfig.outro) {
+          this.stats.currentCutscene = undefined;
+          this.advanceStage();
+      } else {
+          this.stats.currentCutscene = undefined;
+          this.setState(GameState.PLAYING);
+      }
   }
 
   advanceStage() {
@@ -2062,7 +2077,13 @@ export class GameEngine {
       if (this.state === GameState.STAGE_CLEARED) {
           this.stageClearTimer--;
           if (this.stageClearTimer <= 0) {
-              this.advanceStage();
+              const stageConfig = STORY_CAMPAIGN[Math.min(this.stats.stage - 1, STORY_CAMPAIGN.length - 1)];
+              if (stageConfig.outro) {
+                  this.stats.currentCutscene = stageConfig.outro;
+                  this.setState(GameState.CUTSCENE);
+              } else {
+                  this.advanceStage();
+              }
           }
           this.onStatsUpdate({...this.stats});
           return;

@@ -4,6 +4,7 @@ import { GameState, PlayerStats, HeroClass, Perk, CharacterAppearance } from '..
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../constants';
 import Menu from './Menu';
 import HUD from './HUD';
+import Cutscene from './Cutscene';
 
 const GameContainer: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -208,6 +209,14 @@ const GameContainer: React.FC = () => {
               onResume={handleResume}
               onRestart={handleRestart}
             />
+
+            {/* Cutscene overlay */}
+            {gameState === GameState.CUTSCENE && stats.currentCutscene && (
+              <Cutscene 
+                  panels={stats.currentCutscene} 
+                  onComplete={() => engineRef.current?.advanceCutscene()} 
+              />
+            )}
 
             {/* Mobile touch buttons — only on real touch devices during gameplay */}
             {isTouchDevice && isPlaying && (
