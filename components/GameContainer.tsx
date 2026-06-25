@@ -22,12 +22,7 @@ const GameContainer: React.FC = () => {
 
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window);
-    window.addEventListener('orientationchange', updateLayout);
-    return () => {
-      window.removeEventListener('resize', updateLayout);
-      window.removeEventListener('orientationchange', updateLayout);
-    };
-  }, [updateLayout]);
+  }, []);
 
   // Game Engine
   useEffect(() => {
@@ -42,6 +37,7 @@ const GameContainer: React.FC = () => {
       }
     );
     engineRef.current = engine;
+    (window as any).gameEngine = engine;
     setStats(engine.stats);
 
     const handleKeyChange = (e: KeyboardEvent, isPressed: boolean) => {
