@@ -622,6 +622,7 @@ class Player extends Entity {
   attackTimer: number = 0;
   attackCooldown: number = 0;
   dashCooldown: number = 0;
+  dashTimer: number = 0;
   invulnTimer: number = 0;
   facingAngle: number = 0;
   walkCycle: number = 0;
@@ -664,11 +665,7 @@ class Player extends Entity {
       const dashSpeed = 8;
       this.vx = Math.cos(dashAngle) * dashSpeed;
       this.vy = Math.sin(dashAngle) * dashSpeed;
-      setTimeout(() => {
-          this.isDashing = false;
-          this.vx = 0;
-          this.vy = 0;
-      }, 200); 
+      this.dashTimer = 12; // 200ms at 60fps
   }
 
   attack() {
@@ -711,6 +708,14 @@ class Player extends Entity {
         this.footprintTimer++;
     }
     if (this.dashCooldown > 0) this.dashCooldown--;
+    if (this.dashTimer > 0) {
+        this.dashTimer--;
+        if (this.dashTimer <= 0) {
+            this.isDashing = false;
+            this.vx = 0;
+            this.vy = 0;
+        }
+    }
     if (this.attackCooldown > 0) this.attackCooldown--;
     if (this.attackTimer > 0) {
         this.attackTimer--;
@@ -925,6 +930,7 @@ class Enemy extends Entity {
 
   takeDamage(amount: number) {
       this.hp -= amount;
+      if (this.hp < 0) this.hp = 0;
       if (this.aiState === 'IDLE') this.aiState = 'CHASE';
       if (this.hp <= 0) {
           this.markedForDeletion = true;
@@ -935,6 +941,10 @@ class Enemy extends Entity {
 
   updateAI(player: Player, engine: GameEngine) {
       this.update();
+      if (this.x < 0) this.x = 0;
+      if (this.y < 0) this.y = 0;
+      if (this.x > WORLD_WIDTH - this.width) this.x = WORLD_WIDTH - this.width;
+      if (this.y > WORLD_HEIGHT - this.height) this.y = WORLD_HEIGHT - this.height;
       this.animFrame++;
 
       const dx = player.x - this.x;
@@ -1782,7 +1792,7 @@ export class GameEngine {
           case 's': case 'arrowdown': this.keys.down = pressed; break;
           case 'a': case 'arrowleft': this.keys.left = pressed; break;
           case 'd': case 'arrowright': this.keys.right = pressed; break;
-          case 'c': if (this.player) this.player.block(pressed); break;
+          case 'l': if (this.player) this.player.block(pressed); break;
       }
   }
 
@@ -1850,7 +1860,9 @@ export class GameEngine {
           const dist = Math.sqrt(Math.pow(centerT.x - centerP.x, 2) + Math.pow(centerT.y - centerP.y, 2));
           if (dist < reach + target.width/2) {
               const angleTo = Math.atan2(centerT.y - centerP.y, centerT.x - centerP.x);
-              const angleDiff = Math.abs(angleTo - this.player!.facingAngle);
+              let angleDiff = Math.abs(angleTo - this.player!.facingAngle);
+              while (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+              angleDiff = Math.abs(angleDiff);
               if (angleDiff < 1.5 || dist < 40) return true;
           }
           return false;
@@ -1894,9 +1906,13 @@ export class GameEngine {
       this.spawnParticles(e.x + e.width/2, e.y + e.height/2, '#fff', 5);
       this.floatingTexts.push(new FloatingText(e.x, e.y, `-${amount}`, '#fff'));
       this.stats.damageDealt += amount; // Track damage dealt
+      this.stats.score += Math.floor(amount); // Score from damage dealt
       if (e.takeDamage(amount)) {
           this.decals.push(new Decal(e.x + e.width/2, e.y + e.height/2, 'splatter', e.color, 40));
           this.triggerShake(3, 5);
+          // Kill bonus: base 100pts, boss kills worth 500pts
+          const killBonus = e.type.startsWith('boss') ? 500 : 100;
+          this.stats.score += killBonus;
           this.stats.xp += 20 * this.stats.level;
           if (Math.random() < 0.08 || e.type.startsWith('boss')) { 
                const tier = Math.random();
@@ -2001,6 +2017,7 @@ export class GameEngine {
         }
     }
     this.setState(GameState.PLAYING);
+    this.checkLevelUp();
   }
 
   spawnParticles(x: number, y: number, color: string, count: number) {

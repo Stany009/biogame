@@ -75,7 +75,7 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
         <div className="absolute inset-0 flex items-center justify-center z-20 bg-slate-900 overflow-y-auto">
           <div className="text-center w-full max-w-2xl px-4 py-8">
             <div className="mb-8">
-              <h1 className="text-3xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-4 font-bold tracking-tight drop-shadow-lg break-words px-2">
+              <h1 className="text-4xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-4 font-bold tracking-tighter drop-shadow-lg">
                 BIODIVERSITY DEFENDER
               </h1>
               <p className="text-slate-400 mb-2 text-lg">Welcome, Guardian!</p>
@@ -390,7 +390,7 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
 
           {/* Game Completed - Victory Screen with Scoreboard */}
           {gameState === GameState.GAME_COMPLETED && (
-            <div className="max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+            <div className="max-w-2xl">
               <div className="mb-6 text-center">
                 <div className="text-6xl mb-4 animate-bounce">🏆</div>
                 <h1 className="text-5xl md:text-6xl text-yellow-400 mb-2 font-bold drop-shadow-lg">VICTORY!</h1>
@@ -405,29 +405,29 @@ const Menu: React.FC<MenuProps> = ({ stats, gameState, availablePerks, onSelectC
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
                     <div className="text-slate-400 text-xs uppercase">Total Time</div>
-                    <div className="text-lg md:text-2xl font-bold text-white">
+                    <div className="text-2xl font-bold text-white">
                       {Math.floor(stats.totalPlayTime / 60)}m {stats.totalPlayTime % 60}s
                     </div>
                   </div>
 
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
                     <div className="text-slate-400 text-xs uppercase">Final Level</div>
-                    <div className="text-lg md:text-2xl font-bold text-blue-400">{stats.level}</div>
+                    <div className="text-2xl font-bold text-blue-400">{stats.level}</div>
                   </div>
 
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
                     <div className="text-slate-400 text-xs uppercase">Enemies Defeated</div>
-                    <div className="text-lg md:text-2xl font-bold text-red-400">{stats.enemiesKilled}</div>
+                    <div className="text-2xl font-bold text-red-400">{stats.enemiesKilled}</div>
                   </div>
 
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
                     <div className="text-slate-400 text-xs uppercase">Damage Dealt</div>
-                    <div className="text-lg md:text-2xl font-bold text-orange-400">{Math.floor(stats.damageDealt)}</div>
+                    <div className="text-2xl font-bold text-orange-400">{Math.floor(stats.damageDealt)}</div>
                   </div>
 
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
                     <div className="text-slate-400 text-xs uppercase">Damage Taken</div>
-                    <div className="text-lg md:text-2xl font-bold text-purple-400">{Math.floor(stats.damageTaken)}</div>
+                    <div className="text-2xl font-bold text-purple-400">{Math.floor(stats.damageTaken)}</div>
                   </div>
 
                   <div className="bg-slate-800/50 p-3 rounded border border-slate-700">

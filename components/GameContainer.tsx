@@ -10,162 +10,76 @@ const GameContainer: React.FC = () => {
   const engineRef = useRef<GameEngine | null>(null);
   const requestRef = useRef<number>(0);
   const lastPauseTimeRef = useRef<number>(0);
-  
+  const joystickRef = useRef<{ active: boolean; startX: number; startY: number; id: number }>({
+    active: false, startX: 0, startY: 0, id: -1,
+  });
+
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [gameState, setGameState] = useState<GameState>(GameState.MENU);
   const [availablePerks, setAvailablePerks] = useState<Perk[]>([]);
+  const [joystickPos, setJoystickPos] = useState<{ bx: number; by: number; kx: number; ky: number } | null>(null);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window);
+    window.addEventListener('orientationchange', updateLayout);
+    return () => {
+      window.removeEventListener('resize', updateLayout);
+      window.removeEventListener('orientationchange', updateLayout);
+    };
+  }, [updateLayout]);
+
+  // Game Engine
+  useEffect(() => {
     if (!canvasRef.current) return;
-    
     const engine = new GameEngine(
       (newStats) => setStats(newStats),
       (newState) => {
-          setGameState(newState);
-          if (newState === GameState.LEVEL_UP && engineRef.current) {
-              setAvailablePerks(engineRef.current.availablePerks);
-          }
+        setGameState(newState);
+        if (newState === GameState.LEVEL_UP && engineRef.current) {
+          setAvailablePerks(engineRef.current.availablePerks);
+        }
       }
     );
     engineRef.current = engine;
     setStats(engine.stats);
 
-    // Key Listeners
     const handleKeyChange = (e: KeyboardEvent, isPressed: boolean) => {
-        if (!engineRef.current) return;
-        
-        // CRITICAL FIX: Ignore keyboard inputs when user is typing in an input field
-        const target = e.target as HTMLElement;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-            return; // Don't process game controls when typing
-        }
-        
-        // 🎮 CHEAT CODE: Press Ctrl+Shift+W to instantly win the game!
-        if (isPressed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') {
-            console.log('🎮 CHEAT ACTIVATED: Instant Win!');
-            e.preventDefault();
-            
-            // Set stats to look like game was completed
-            engineRef.current.stats.stage = 5;
-            engineRef.current.stats.questsCompleted = 5;
-            engineRef.current.stats.enemiesKilled = 89;
-            engineRef.current.stats.damageDealt = 29535;
-            engineRef.current.stats.damageTaken = 1275;
-            engineRef.current.stats.level = 11;
-            engineRef.current.stats.totalPlayTime = 612; // 10 minutes 12 seconds
-            engineRef.current.stats.stageCompletionTimes = [118, 111, 85, 130, 151]; // Realistic times
-            
-            // Calculate final score
-            engineRef.current.stats.score = Math.floor(
-                engineRef.current.stats.enemiesKilled * 100 +
-                engineRef.current.stats.damageDealt * 0.5 +
-                engineRef.current.stats.questsCompleted * 500 -
-                engineRef.current.stats.damageTaken * 0.25
-            );
-            
-            // Update stats state
-            setStats({...engineRef.current.stats});
-            
-            // Trigger game completed state
-            if (typeof engineRef.current.setState === 'function') {
-                engineRef.current.setState(GameState.GAME_COMPLETED);
-            } else {
-                // Fallback if setState doesn't exist
-                engineRef.current.state = GameState.GAME_COMPLETED;
-            }
-            setGameState(GameState.GAME_COMPLETED);
-            
-            console.log('🎉 Victory screen should appear now! Stats:', engineRef.current.stats);
-            return;
-        }
-        
-        // Prevent default scrolling for movement keys or space interaction
-        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-            e.preventDefault();
-        }
-
-        if (isPressed) {
-            // Dialogue advancement logic
-            if (engineRef.current.state === GameState.DIALOGUE && e.code === 'Space') {
-                if (typeof engineRef.current.advanceDialogue === 'function') {
-                    engineRef.current.advanceDialogue();
-                }
-                return;
-            }
-
-            if (e.code === 'Space' && typeof engineRef.current.dash === 'function') {
-                engineRef.current.dash();
-            }
-            if (e.key.toLowerCase() === 'k' && typeof engineRef.current.attack === 'function') {
-                engineRef.current.attack();
-            }
-            if (e.key.toLowerCase() === 'i' || e.code === 'Escape') {
-                const newState = engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED;
-                if (typeof engineRef.current.setState === 'function') {
-                    engineRef.current.setState(newState);
-                } else {
-                    engineRef.current.state = newState;
-                    setGameState(newState);
-                }
-            }
-        }
-
-        if (typeof engineRef.current.handleInput === 'function') {
-            engineRef.current.handleInput(e.key, isPressed);
-        }
+      if (!engineRef.current) return;
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (isPressed) {
+        if (engineRef.current.state === GameState.DIALOGUE && e.code === 'Space') { engineRef.current.advanceDialogue(); return; }
+        if (e.code === 'Space') engineRef.current.dash();
+        if (e.key.toLowerCase() === 'k') engineRef.current.attack();
+        if (e.key.toLowerCase() === 'i' || e.code === 'Escape') engineRef.current.setState(engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED);
+      }
+      engineRef.current.handleInput(e.key, isPressed);
     };
-
     const onKeyDown = (e: KeyboardEvent) => handleKeyChange(e, true);
     const onKeyUp = (e: KeyboardEvent) => handleKeyChange(e, false);
-
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
-    // Game Loop
     const loop = () => {
-      // Gamepad Polling
       const gp = navigator.getGamepads()[0];
-      if (gp && engineRef.current && typeof engineRef.current.inputGamepad === 'function') {
-          const buttons = {
-             attack: (gp.buttons[7]?.pressed) || (gp.buttons[0]?.pressed),
-             dash: (gp.buttons[4]?.pressed) || (gp.buttons[1]?.pressed),
-             block: (gp.buttons[6]?.pressed) || (gp.buttons[2]?.pressed)
-          };
-
-          const axes = {
-              lx: gp.axes[0],
-              ly: gp.axes[1],
-              rx: gp.axes[2],
-              ry: gp.axes[3]
-          };
-
-          engineRef.current.inputGamepad(axes, buttons);
-          
-          // Pause Toggle (Debounced)
-          if (gp.buttons[9]?.pressed && Date.now() - lastPauseTimeRef.current > 500) {
-              lastPauseTimeRef.current = Date.now();
-              const newState = engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED;
-              if (typeof engineRef.current.setState === 'function') {
-                  engineRef.current.setState(newState);
-              } else {
-                  engineRef.current.state = newState;
-                  setGameState(newState);
-              }
-          }
+      if (gp && engineRef.current) {
+        const buttons = { attack: gp.buttons[7]?.pressed || gp.buttons[0]?.pressed, dash: gp.buttons[4]?.pressed || gp.buttons[1]?.pressed, block: gp.buttons[6]?.pressed || gp.buttons[2]?.pressed };
+        const axes = { lx: gp.axes[0], ly: gp.axes[1], rx: gp.axes[2], ry: gp.axes[3] };
+        engineRef.current.inputGamepad(axes, buttons);
+        if (gp.buttons[9]?.pressed && Date.now() - lastPauseTimeRef.current > 500) {
+          lastPauseTimeRef.current = Date.now();
+          engineRef.current.setState(engineRef.current.state === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED);
+        }
       }
-
       if (engineRef.current && canvasRef.current) {
         const ctx = canvasRef.current.getContext('2d');
-        if (ctx) {
-           if (typeof engineRef.current.update === 'function') engineRef.current.update();
-           if (typeof engineRef.current.draw === 'function') engineRef.current.draw(ctx);
-        }
+        if (ctx) { engineRef.current.update(); engineRef.current.draw(ctx); }
       }
       requestRef.current = requestAnimationFrame(loop);
     };
-    
     requestRef.current = requestAnimationFrame(loop);
-
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
@@ -173,98 +87,160 @@ const GameContainer: React.FC = () => {
     };
   }, []);
 
-  const handleSelectClass = (heroClass: HeroClass, appearance: CharacterAppearance, playerName: string) => {
-      if (engineRef.current && typeof engineRef.current.selectClass === 'function') {
-          engineRef.current.selectClass(heroClass, appearance, playerName);
-      }
-  };
+  const handleSelectClass = (heroClass: HeroClass, appearance: CharacterAppearance, playerName: string) => engineRef.current?.selectClass(heroClass, appearance, playerName);
+  const handleSelectPerk = (perkId: string) => engineRef.current?.applyPerk(perkId);
+  const handleRestart = () => { if (engineRef.current) { engineRef.current.state = GameState.MENU; setGameState(GameState.MENU); } };
+  const handleResume = () => engineRef.current?.setState(GameState.PLAYING);
 
-  const handleSelectPerk = (perkId: string) => {
-      if (engineRef.current && typeof engineRef.current.applyPerk === 'function') {
-          engineRef.current.applyPerk(perkId);
-      }
+  // Mouse coords: translate CSS position → game canvas coords
+  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!engineRef.current || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * SCREEN_WIDTH;
+    const y = ((e.clientY - rect.top) / rect.height) * SCREEN_HEIGHT;
+    
+    // Uncomment to debug mouse coordinates:
+    // console.log('Mouse:', { screenX: e.clientX, screenY: e.clientY, gameX: x, gameY: y, rect });
+    
+    engineRef.current.updateMouse(x, y);
   };
-
-  const handleRestart = () => {
-      if (engineRef.current) {
-          engineRef.current.state = GameState.MENU;
-          setGameState(GameState.MENU);
+  
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!engineRef.current) return;
+    
+    e.preventDefault();
+    
+    if (engineRef.current.state === GameState.DIALOGUE) { 
+      engineRef.current.advanceDialogue(); 
+      return; 
+    }
+    
+    if (engineRef.current.state === GameState.PLAYING) {
+      if (e.button === 0 || e.button === 2) {
+        engineRef.current.attack();
       }
-  };
-
-  const handleResume = () => {
-    if (engineRef.current) {
-        if (typeof engineRef.current.setState === 'function') {
-            engineRef.current.setState(GameState.PLAYING);
-        } else {
-            engineRef.current.state = GameState.PLAYING;
-            setGameState(GameState.PLAYING);
-        }
     }
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!engineRef.current || !canvasRef.current) return;
-      const rect = canvasRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      if (typeof engineRef.current.updateMouse === 'function') {
-          engineRef.current.updateMouse(x, y);
-      }
+  const handleContextMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!engineRef.current) return;
-      
-      if (engineRef.current.state === GameState.DIALOGUE) {
-          if (typeof engineRef.current.advanceDialogue === 'function') {
-              engineRef.current.advanceDialogue();
-          }
-          return;
+  // Touch joystick
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!engineRef.current || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    Array.from(e.changedTouches).forEach(touch => {
+      if ((touch.clientX - rect.left) < rect.width / 2 && !joystickRef.current.active) {
+        joystickRef.current = { active: true, startX: touch.clientX, startY: touch.clientY, id: touch.identifier };
+        setJoystickPos({ bx: touch.clientX, by: touch.clientY, kx: touch.clientX, ky: touch.clientY });
       }
-
-      if (e.button === 0 && typeof engineRef.current.attack === 'function') {
-          engineRef.current.attack();
-      }
+    });
   };
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!engineRef.current) return;
+    e.preventDefault();
+    Array.from(e.changedTouches).forEach(touch => {
+      if (touch.identifier !== joystickRef.current.id) return;
+      const dx = touch.clientX - joystickRef.current.startX;
+      const dy = touch.clientY - joystickRef.current.startY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx);
+      const c = Math.min(dist, 55);
+      setJoystickPos(prev => prev ? { ...prev, kx: joystickRef.current.startX + Math.cos(angle) * c, ky: joystickRef.current.startY + Math.sin(angle) * c } : null);
+      const nx = dx / Math.max(dist, 1), ny = dy / Math.max(dist, 1), t = 0.35;
+      engineRef.current!.handleInput('ArrowLeft', nx < -t);
+      engineRef.current!.handleInput('ArrowRight', nx > t);
+      engineRef.current!.handleInput('ArrowUp', ny < -t);
+      engineRef.current!.handleInput('ArrowDown', ny > t);
+    });
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    Array.from(e.changedTouches).forEach(touch => {
+      if (touch.identifier !== joystickRef.current.id) return;
+      joystickRef.current = { active: false, startX: 0, startY: 0, id: -1 };
+      setJoystickPos(null);
+      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].forEach(k => engineRef.current?.handleInput(k, false));
+    });
+  };
+
+  const isPlaying = gameState === GameState.PLAYING || gameState === GameState.DIALOGUE;
 
   return (
     <div className="relative w-full max-w-[800px] mx-auto">
       <div 
         className="relative rounded-xl overflow-hidden shadow-2xl border-2 md:border-4 border-slate-700 bg-black w-full"
-        style={{ aspectRatio: '4/3' }}
+        style={{ paddingBottom: '75%' }} // 75% = 3/4 for 4:3 aspect ratio
       >
-        <canvas 
-          ref={canvasRef} 
-          width={SCREEN_WIDTH} 
-          height={SCREEN_HEIGHT} 
-          className="block bg-slate-900 cursor-crosshair w-full h-full"
+        {/* Canvas */}
+        <canvas
+          ref={canvasRef}
+          width={SCREEN_WIDTH}
+          height={SCREEN_HEIGHT}
+          className="absolute top-0 left-0 block bg-slate-900 cursor-crosshair"
+          style={{ 
+            width: '100%',
+            height: '100%',
+            imageRendering: 'auto'
+          }}
           onMouseMove={handleMouseMove}
           onMouseDown={handleMouseDown}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
         />
-        
+
+        {/* UI overlays */}
         {stats && (
           <>
             <HUD stats={stats} gameState={gameState} />
-            <Menu 
-              stats={stats} 
-              gameState={gameState} 
+            <Menu
+              stats={stats}
+              gameState={gameState}
               availablePerks={availablePerks}
               onSelectClass={handleSelectClass}
               onSelectPerk={handleSelectPerk}
               onResume={handleResume}
               onRestart={handleRestart}
             />
+
+            {/* Mobile touch buttons — only on real touch devices during gameplay */}
+            {isTouchDevice && isPlaying && (
+              <div className="absolute inset-0 pointer-events-none">
+                {joystickPos && (
+                  <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none">
+                    <circle cx={joystickPos.bx} cy={joystickPos.by} r={55} fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.3)" strokeWidth={2} />
+                    <circle cx={joystickPos.kx} cy={joystickPos.ky} r={24} fill="rgba(255,255,255,0.28)" stroke="rgba(255,255,255,0.7)" strokeWidth={2} />
+                  </svg>
+                )}
+                <div className="absolute bottom-8 right-6 flex flex-col gap-4 pointer-events-auto">
+                  <button 
+                    onTouchStart={(e) => { e.preventDefault(); engineRef.current?.attack(); }}
+                    className="w-16 h-16 rounded-full bg-red-600/85 border-2 border-red-400 text-white text-xs font-bold"
+                  >
+                    ATK
+                  </button>
+                  <button 
+                    onTouchStart={(e) => { e.preventDefault(); engineRef.current?.dash(); }}
+                    className="w-14 h-14 rounded-full bg-blue-600/85 border-2 border-blue-400 text-white text-xs font-bold"
+                  >
+                    DASH
+                  </button>
+                </div>
+                <div className="absolute top-4 right-4 pointer-events-auto">
+                  <button 
+                    onTouchStart={(e) => { e.preventDefault(); engineRef.current?.setState(gameState === GameState.PAUSED ? GameState.PLAYING : GameState.PAUSED); }}
+                    className="w-10 h-10 rounded-full bg-slate-700/85 border border-slate-400 text-white text-base"
+                  >
+                    ⏸
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
-      
-      {/* Cheat Code Help - Only visible in dev */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="mt-2 text-xs text-slate-500 text-center">
-          Press Ctrl+Shift+W to test victory screen & leaderboard
-        </div>
-      )}
     </div>
   );
 };
