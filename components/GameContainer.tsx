@@ -58,7 +58,16 @@ const GameContainer: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
-    const loop = () => {
+    let lastTime = performance.now();
+    const fpsInterval = 1000 / 60;
+
+    const loop = (time: number) => {
+      requestRef.current = requestAnimationFrame(loop);
+      
+      const elapsed = time - lastTime;
+      if (elapsed < fpsInterval) return;
+      lastTime = time - (elapsed % fpsInterval);
+
       const gp = navigator.getGamepads()[0];
       if (gp && engineRef.current) {
         const buttons = { attack: gp.buttons[7]?.pressed || gp.buttons[0]?.pressed, dash: gp.buttons[4]?.pressed || gp.buttons[1]?.pressed, block: gp.buttons[6]?.pressed || gp.buttons[2]?.pressed };
@@ -73,7 +82,6 @@ const GameContainer: React.FC = () => {
         const ctx = canvasRef.current.getContext('2d');
         if (ctx) { engineRef.current.update(); engineRef.current.draw(ctx); }
       }
-      requestRef.current = requestAnimationFrame(loop);
     };
     requestRef.current = requestAnimationFrame(loop);
     return () => {
